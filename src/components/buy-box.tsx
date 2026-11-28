@@ -6,6 +6,7 @@ import { Minus, Phone, Plus, ShoppingBag } from "lucide-react";
 import { discountPercent, effectivePrice, isInStock, taka, toBn, type Product } from "@/lib/catalog";
 import { site } from "@/lib/site";
 import { useCart } from "./cart-provider";
+import { flyToCart } from "./fly-to-cart";
 
 export function BuyBox({ product }: { product: Product }) {
   const { add, setDrawerOpen } = useCart();
@@ -22,9 +23,10 @@ export function BuyBox({ product }: { product: Product }) {
   ) : (
     <>
       <button
-        onClick={() => {
+        onClick={async () => {
+          await flyToCart(document.querySelector("[data-product-image]"));
           add(product.slug, variant.label, qty);
-          setDrawerOpen(true);
+          setTimeout(() => setDrawerOpen(true), 250);
         }}
         className="btn btn-outline flex-1"
       >

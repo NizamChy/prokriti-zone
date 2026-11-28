@@ -49,6 +49,7 @@ function CartButton() {
   return (
     <button
       onClick={() => setDrawerOpen(true)}
+      data-cart-target
       aria-label={`কার্ট, ${toBn(count)}টি পণ্য`}
       className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-forest ring-1 ring-black/5 transition hover:scale-105"
     >

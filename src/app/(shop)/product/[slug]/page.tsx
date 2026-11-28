@@ -66,7 +66,7 @@ async function ProductPageContent({ params }: { params: PageProps<"/product/[slu
 
       <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-14">
         <div className="lg:sticky lg:top-28 lg:self-start">
-          <div className="group relative aspect-square overflow-hidden rounded-lg border border-line bg-sand">
+          <div data-product-image className="group relative aspect-square overflow-hidden rounded-lg border border-line bg-sand">
             <Image
               src={productImage(product)}
               alt={product.nameBn}
