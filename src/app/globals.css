@@ -1,26 +1,71 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-gold: #c9a227;
+  --color-gold-dark: #a8841a;
+  --color-gold-light: #f6e7b8;
+  --color-gold-50: #fdf8e8;
+  --color-leaf: #1e6b2e;
+  --color-leaf-dark: #134a1f;
+  --color-leaf-light: #3e9b3a;
+  --color-cream: #fffbf0;
+  --color-ink: #2b2b2b;
+  --color-muted: #6b6455;
+  --font-sans: var(--font-bn), var(--font-en), system-ui, sans-serif;
+  --font-display: var(--font-en), var(--font-bn), system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-cream);
+  color: var(--color-ink);
+}
+
+.container-pz {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+
+.btn-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  background: var(--color-gold);
+  color: #fff;
+  font-weight: 600;
+  padding: 0.7rem 1.4rem;
+  transition: background 0.2s;
+}
+.btn-gold:hover {
+  background: var(--color-gold-dark);
+}
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  border: 2px solid var(--color-leaf);
+  color: var(--color-leaf);
+  font-weight: 600;
+  padding: 0.6rem 1.3rem;
+  transition: all 0.2s;
+}
+.btn-outline:hover {
+  background: var(--color-leaf);
+  color: #fff;
+}
+
+.section-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--color-leaf-dark);
 }
