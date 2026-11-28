@@ -3,16 +3,16 @@
 import { redirect } from "next/navigation";
 import { effectivePrice, getProduct } from "@/lib/catalog";
 import { getZone } from "@/lib/site";
+import { BD_PHONE, normalisePhone } from "@/lib/orders";
+import { serviceClient } from "@/lib/supabase/service";
 
 export type CheckoutState = { error?: string; values?: Record<string, string> };
 
 type Item = { slug: string; label: string; qty: number };
 
-const BD_PHONE = /^01[3-9]\d{8}$/;
-
 export async function placeOrder(_prev: CheckoutState, form: FormData): Promise<CheckoutState> {
   const name = String(form.get("name") ?? "").trim();
-  const phone = String(form.get("phone") ?? "").replace(/[\s-]/g, "").replace(/^\+?88/, "");
+  const phone = normalisePhone(String(form.get("phone") ?? ""));
   const address = String(form.get("address") ?? "").trim();
   const zone = getZone(String(form.get("zone") ?? ""));
   const note = String(form.get("note") ?? "").trim();
@@ -37,15 +37,52 @@ export async function placeOrder(_prev: CheckoutState, form: FormData): Promise<
     const variant = product?.variants.find((v) => v.label === i.label);
     const qty = Math.floor(Number(i.qty));
     if (!product || !variant || !(qty > 0 && qty <= 50)) return [];
-    return [{ name: product.nameBn, label: variant.label, qty, price: effectivePrice(variant) }];
+    return [{ slug: product.slug, name: product.nameBn, label: variant.label, qty, price: effectivePrice(variant) }];
   });
   if (!lines.length) return fail("আপনার কার্ট খালি।");
 
   const subtotal = lines.reduce((n, l) => n + l.price * l.qty, 0);
   const total = subtotal + zone.charge;
-  const orderNo = `PZ${Date.now().toString().slice(-8)}`;
+  if (note.length > 500) return fail("নোট ৫০০ অক্ষরের মধ্যে লিখুন।");
 
-  // TODO (Phase 1): save the order to Supabase `orders` + `order_items`.
+  const order = {
+    customer_name: name,
+    phone,
+    address,
+    zone_id: zone.id,
+    zone_name: zone.nameBn,
+    delivery_charge: zone.charge,
+    subtotal,
+    total,
+    note,
+  };
+  const orderItems = lines.map((l) => ({
+    product_slug: l.slug,
+    product_name: l.name,
+    variant_label: l.label,
+    unit_price: l.price,
+    qty: l.qty,
+    line_total: l.price * l.qty,
+  }));
+
+  let orderNo = "";
+  if (process.env.SUPABASE_SECRET_KEY) {
+    const db = serviceClient();
+    for (let attempt = 0; attempt < 4 && !orderNo; attempt++) {
+      const candidate = newOrderNo();
+      const { error } = await db.rpc("place_order", { p_order: { ...order, order_no: candidate }, p_items: orderItems });
+      if (!error) orderNo = candidate;
+      else if (error.code !== "23505") {
+        console.error("[order] save failed", error);
+        return fail("অর্ডার সেভ করা যায়নি। একটু পরে আবার চেষ্টা করুন বা আমাদের কল করুন।");
+      }
+    }
+    if (!orderNo) return fail("অর্ডার সেভ করা যায়নি। আবার চেষ্টা করুন।");
+  } else {
+    orderNo = newOrderNo();
+    console.warn("[order] Supabase not configured; order was not saved");
+  }
+
   await notifyTelegram(
     [
       `🛒 নতুন অর্ডার ${orderNo}`,
@@ -62,6 +99,15 @@ export async function placeOrder(_prev: CheckoutState, form: FormData): Promise<
   );
 
   redirect(`/order-success?order=${orderNo}&total=${total}`);
+}
+
+/** PZ + yymmdd (Dhaka) + 4 random digits, e.g. PZ2611294821. */
+function newOrderNo() {
+  const ymd = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Dhaka", year: "2-digit", month: "2-digit", day: "2-digit" })
+    .format(new Date())
+    .replace(/-/g, "");
+  const rand = String(Math.floor(Math.random() * 10000)).padStart(4, "0");
+  return `PZ${ymd}${rand}`;
 }
 
 async function notifyTelegram(text: string) {

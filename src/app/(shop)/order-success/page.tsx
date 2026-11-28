@@ -15,7 +15,7 @@ async function OrderDetails({ searchParams }: { searchParams: PageProps<"/order-
     <>
       {typeof order === "string" && (
         <p className="mt-4">
-          অর্ডার নম্বর: <b className="text-gold-dark">{order}</b>
+          অর্ডার নম্বর: <b className="font-en text-gold-dark">{order}</b>
         </p>
       )}
       {Number.isFinite(totalNum) && totalNum > 0 && (
@@ -38,7 +38,11 @@ export default function OrderSuccess({ searchParams }: PageProps<"/order-success
         <p className="mt-4 text-muted">
           আমাদের প্রতিনিধি শীঘ্রই আপনাকে ফোন করে অর্ডার নিশ্চিত করবেন। প্রয়োজনে কল করুন {site.hotline}।
         </p>
-        <Link href="/shop" className="btn btn-gold mt-8">আরও কেনাকাটা করুন</Link>
+        <p className="mt-2 text-sm text-muted">অর্ডার নম্বরটি রেখে দিন, এটি দিয়ে অবস্থা দেখতে পারবেন।</p>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Link href="/track-order" className="btn btn-outline">অর্ডার ট্র্যাক করুন</Link>
+          <Link href="/shop" className="btn btn-gold">আরও কেনাকাটা করুন</Link>
+        </div>
       </div>
     </div>
   );

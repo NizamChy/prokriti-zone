@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import credits from "../../../public/images/credits.json";
+import credits from "../../../../public/images/credits.json";
 
 export const metadata: Metadata = { title: "ছবির কৃতজ্ঞতা" };
 
