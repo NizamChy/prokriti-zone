@@ -31,8 +31,8 @@ export function Footer() {
   return (
     <footer className="mt-24 bg-[#141a15] text-white/80">
       <div className="container-pz flex flex-col items-center py-16 text-center">
-        <Link href="/" className="rounded-2xl bg-white px-4 py-2">
-          <Image src="/brand/logo.png" alt="প্রকৃতি জোন" width={180} height={120} className="h-16 w-auto" />
+        <Link href="/" className="transition-transform hover:scale-[1.03]">
+          <Image src="/brand/logo-light.png" alt="প্রকৃতি জোন" width={230} height={180} className="h-24 w-auto" />
         </Link>
         <p className="mt-5 max-w-md text-white/65">{site.tagline}। ভেজালমুক্ত সিড, পাউডার, বাদাম ও হারবাল চা।</p>
 

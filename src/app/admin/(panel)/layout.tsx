@@ -24,7 +24,7 @@ export default function PanelLayout({ children }: LayoutProps<"/admin">) {
       <header className="sticky top-0 z-20 border-b border-line bg-white/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
           <Link href="/admin" className="flex items-center gap-2.5">
-            <Image src="/brand/logo.png" alt="প্রকৃতি জোন অ্যাডমিন" width={40} height={40} className="size-10 rounded-lg object-contain" />
+            <Image src="/brand/logo.png" alt="প্রকৃতি জোন অ্যাডমিন" width={52} height={40} className="h-10 w-auto" />
           </Link>
           <Suspense fallback={<NavLinks />}>
             <AdminNav />

@@ -150,15 +150,15 @@ export function Header() {
             <Link
               href="/"
               aria-label="প্রকৃতি জোন হোম"
-              className="absolute left-1/2 -translate-x-1/2 rounded-2xl bg-white px-3 py-1 shadow-soft transition-transform hover:scale-[1.03]"
+              className="absolute left-1/2 -translate-x-1/2 transition-transform hover:scale-[1.04]"
             >
               <Image
                 src="/brand/logo.png"
                 alt="প্রকৃতি জোন"
-                width={150}
-                height={100}
+                width={154}
+                height={120}
                 priority
-                className={`w-auto transition-all duration-300 ${scrolled ? "h-11" : "h-[56px]"}`}
+                className={`w-auto drop-shadow-[0_1px_2px_rgba(255,255,255,0.45)] transition-all duration-300 ${scrolled ? "h-12" : "h-[64px]"}`}
               />
             </Link>
 
@@ -185,7 +185,7 @@ export function Header() {
           }`}
         >
           <div className="flex items-center justify-between border-b border-line p-4">
-            <Image src="/brand/logo.png" alt="প্রকৃতি জোন" width={120} height={80} className="h-12 w-auto" />
+            <Image src="/brand/logo.png" alt="প্রকৃতি জোন" width={154} height={120} className="h-14 w-auto" />
             <button onClick={() => setMenuOpen(false)} aria-label="মেনু বন্ধ করুন" className="grid h-10 w-10 place-items-center rounded-full hover:bg-sand">
               <X size={22} />
             </button>

@@ -25,7 +25,6 @@ export const metadata: Metadata = {
   },
   description:
     "চিয়া সিড, সুপারফুড পাউডার, মসলা, বাদাম ও হারবাল চা। ১০০% প্রাকৃতিক ও ভেজালমুক্ত, সারা বাংলাদেশে ক্যাশ অন ডেলিভারি।",
-  icons: { icon: "/brand/logo.png" },
   openGraph: { siteName: site.nameEn, locale: "bn_BD", type: "website" },
 };
 
