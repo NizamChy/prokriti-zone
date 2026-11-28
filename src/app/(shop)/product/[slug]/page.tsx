@@ -5,20 +5,21 @@ import { notFound } from "next/navigation";
 import { Check, ChevronRight, Leaf, Truck, Wallet } from "lucide-react";
 import { BuyBox } from "@/components/buy-box";
 import { ProductCard } from "@/components/product-card";
-import { getCategory, getProduct, priceRange, productImage, products, productsIn } from "@/lib/catalog";
+import { getCategory, isInStock, priceRange, productImage } from "@/lib/catalog";
+import { getProduct, getProducts, productsIn } from "@/lib/products";
 import { site } from "@/lib/site";
 
-export function generateStaticParams() {
-  return products.map((p) => ({ slug: p.slug }));
+export async function generateStaticParams() {
+  return (await getProducts()).map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/product/[slug]">): Promise<Metadata> {
-  const p = getProduct((await params).slug);
+  const p = await getProduct((await params).slug);
   if (!p) return {};
   return {
     title: `${p.nameBn} (${p.nameEn})`,
     description: p.short,
-    openGraph: { images: [productImage(p.slug)] },
+    openGraph: { images: [productImage(p)] },
   };
 }
 
@@ -30,24 +31,24 @@ const promises = [
 
 export default async function ProductPage({ params }: PageProps<"/product/[slug]">) {
   const { slug } = await params;
-  const product = getProduct(slug);
+  const product = await getProduct(slug);
   if (!product) notFound();
   const cat = getCategory(product.category);
-  const related = productsIn(product.category).filter((p) => p.slug !== slug).slice(0, 4);
+  const related = (await productsIn(product.category)).filter((p) => p.slug !== slug).slice(0, 4);
   const { min, max } = priceRange(product);
 
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: `${product.nameBn} (${product.nameEn})`,
-    image: `${site.url}${productImage(product.slug)}`,
+    image: productImage(product).startsWith("http") ? productImage(product) : `${site.url}${productImage(product)}`,
     description: product.short,
     offers: {
       "@type": "AggregateOffer",
       priceCurrency: "BDT",
       lowPrice: min,
       highPrice: max,
-      availability: "https://schema.org/InStock",
+      availability: isInStock(product) ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
     },
   };
 
@@ -66,7 +67,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
         <div className="lg:sticky lg:top-28 lg:self-start">
           <div className="group relative aspect-square overflow-hidden rounded-lg border border-line bg-sand">
             <Image
-              src={productImage(product.slug)}
+              src={productImage(product)}
               alt={product.nameBn}
               fill
               priority

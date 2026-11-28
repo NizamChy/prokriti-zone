@@ -15,7 +15,8 @@ import {
 import { DealSection } from "@/components/deal-section";
 import { HeroSlider } from "@/components/hero-slider";
 import { ProductCard } from "@/components/product-card";
-import { bestDiscount, categories, categoryImage, products, productsIn } from "@/lib/catalog";
+import { bestDiscount, categories, categoryImage } from "@/lib/catalog";
+import { getProducts } from "@/lib/products";
 
 const steps: { Icon: LucideIcon; title: string; text: string }[] = [
   { Icon: Sprout, title: "সংগ্রহ", text: "বিশ্বস্ত কৃষক ও উৎপাদকের কাছ থেকে সরাসরি কাঁচামাল আনি" },
@@ -58,10 +59,11 @@ function Reason({ Icon, title, text, align }: { Icon: LucideIcon; title: string;
   );
 }
 
-export default function Home() {
+export default async function Home() {
+  const products = await getProducts();
   const dealCandidates = [...products].sort((a, b) => bestDiscount(b) - bestDiscount(a)).slice(0, 16);
   const bestSellers = products.filter((p) => p.bestSeller).slice(0, 8);
-  const teas = productsIn("herbal-tea").slice(0, 4);
+  const teas = products.filter((p) => p.category === "herbal-tea").slice(0, 4);
 
   return (
     <>

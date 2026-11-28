@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { ExternalLink, LogOut } from "lucide-react";
 import { requireAdmin } from "@/lib/admin-auth";
 import { signOut } from "../actions";
+import { AdminNav, NavLinks } from "./admin-nav";
 
 async function Account() {
   const email = await requireAdmin();
@@ -23,9 +24,11 @@ export default function PanelLayout({ children }: LayoutProps<"/admin">) {
       <header className="sticky top-0 z-20 border-b border-line bg-white/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
           <Link href="/admin" className="flex items-center gap-2.5">
-            <Image src="/brand/logo.png" alt="" width={40} height={40} className="size-10 rounded-lg object-contain" />
-            <span className="font-bold">অ্যাডমিন</span>
+            <Image src="/brand/logo.png" alt="প্রকৃতি জোন অ্যাডমিন" width={40} height={40} className="size-10 rounded-lg object-contain" />
           </Link>
+          <Suspense fallback={<NavLinks />}>
+            <AdminNav />
+          </Suspense>
           <Link href="/" target="_blank" className="hidden items-center gap-1 text-sm text-muted hover:text-ink sm:inline-flex">
             সাইট দেখুন <ExternalLink className="size-3.5" />
           </Link>

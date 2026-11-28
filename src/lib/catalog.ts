@@ -1,7 +1,8 @@
 // Product catalog for Prokriti Zone.
 // Prices follow Falaq Food (falaqfood.com) where a matching product exists;
 // the rest are placeholders to be confirmed by the business (see README).
-// This file is the seed source until products move to Supabase.
+// Since the products table exists, this list is only the seed (supabase/migrations)
+// and the fallback when Supabase is not configured. Live data: src/lib/products.ts.
 
 export type Variant = { label: string; price: number; salePrice?: number };
 
@@ -25,6 +26,10 @@ export type Product = {
   variants: Variant[];
   bestSeller?: boolean;
   isNew?: boolean;
+  /** false = shown but cannot be ordered */
+  inStock?: boolean;
+  /** uploaded photo URL; falls back to /images/products/<slug>.jpg */
+  image?: string;
 };
 
 export const categories: Category[] = [
@@ -201,15 +206,13 @@ const raw: P[] = [
 const defaultBenefits = ["১০০% প্রাকৃতিক উপাদান", "কোনো প্রিজারভেটিভ বা কৃত্রিম রং নেই", "স্বাস্থ্যসম্মতভাবে প্যাকেটজাত"];
 const defaultUsage = "প্যাকেটের নির্দেশনা অনুযায়ী পরিমাণমতো ব্যবহার করুন। ঠান্ডা ও শুকনো স্থানে মুখবন্ধ অবস্থায় সংরক্ষণ করুন।";
 
-export const products: Product[] = raw.map((p) => ({
+export const seedProducts: Product[] = raw.map((p) => ({
   ...p,
   benefits: p.benefits ?? defaultBenefits,
   usage: p.usage ?? defaultUsage,
 }));
 
-export const getProduct = (slug: string) => products.find((p) => p.slug === slug);
 export const getCategory = (slug: string) => categories.find((c) => c.slug === slug);
-export const productsIn = (category: string) => products.filter((p) => p.category === category);
 
 export const effectivePrice = (variant: Variant) => variant.salePrice ?? variant.price;
 export const discountPercent = (variant: Variant) =>
@@ -219,8 +222,9 @@ const bnDigits = "০১২৩৪৫৬৭৮৯";
 export const toBn = (n: number | string) => String(n).replace(/\d/g, (d) => bnDigits[Number(d)]);
 export const taka = (n: number) => `৳${toBn(n.toLocaleString("en-IN"))}`;
 
-export const productImage = (slug: string) => `/images/products/${slug}.jpg`;
-export const categoryImage = (c: Category) => productImage(c.cover);
+export const productImage = (p: { slug: string; image?: string | null }) => p.image || `/images/products/${p.slug}.jpg`;
+export const categoryImage = (c: Category) => productImage({ slug: c.cover });
+export const isInStock = (p: { inStock?: boolean }) => p.inStock !== false;
 
 /** Lowest and highest selling price across a product's variants. */
 export const priceRange = (p: Product) => {

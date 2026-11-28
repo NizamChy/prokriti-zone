@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect } from "react";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
-import { productImage, taka, toBn } from "@/lib/catalog";
+import { taka, toBn } from "@/lib/catalog";
 import { useCart } from "./cart-provider";
 
 export function CartDrawer() {
@@ -57,7 +57,7 @@ export function CartDrawer() {
               {lines.map((l) => (
                 <li key={l.slug + l.label} className="flex gap-4 py-4">
                   <Link href={`/product/${l.slug}`} onClick={close} className="shrink-0">
-                    <Image src={productImage(l.slug)} alt={l.nameBn} width={80} height={80} className="h-20 w-20 rounded-xl object-cover" />
+                    <Image src={l.image} alt={l.nameBn} width={80} height={80} className="h-20 w-20 rounded-xl object-cover" />
                   </Link>
                   <div className="flex min-w-0 flex-1 flex-col">
                     <div className="flex items-start justify-between gap-2">

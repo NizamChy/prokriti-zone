@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Minus, Phone, Plus, ShoppingBag } from "lucide-react";
-import { discountPercent, effectivePrice, taka, toBn, type Product } from "@/lib/catalog";
+import { discountPercent, effectivePrice, isInStock, taka, toBn, type Product } from "@/lib/catalog";
 import { site } from "@/lib/site";
 import { useCart } from "./cart-provider";
 
@@ -15,7 +15,11 @@ export function BuyBox({ product }: { product: Product }) {
   const variant = product.variants.find((v) => v.label === label) ?? product.variants[0];
   const off = discountPercent(variant);
 
-  const actions = (
+  const actions = !isInStock(product) ? (
+    <p className="flex-1 rounded-lg bg-sand px-4 py-3 text-center font-semibold text-muted">
+      এই পণ্যটি এখন স্টকে নেই। আগাম অর্ডার দিতে কল করুন।
+    </p>
+  ) : (
     <>
       <button
         onClick={() => {

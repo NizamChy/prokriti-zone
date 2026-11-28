@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useCart } from "@/components/cart-provider";
-import { productImage, taka, toBn } from "@/lib/catalog";
+import { taka, toBn } from "@/lib/catalog";
 
 export default function CartPage() {
   const { lines, subtotal, setQty, remove, ready } = useCart();
@@ -32,7 +32,7 @@ export default function CartPage() {
           {lines.map((l) => (
             <li key={l.slug + l.label} className="flex items-center gap-4 p-4">
               <Link href={`/product/${l.slug}`} className="shrink-0">
-                <Image src={productImage(l.slug)} alt={l.nameBn} width={88} height={88} className="h-[88px] w-[88px] rounded-md object-cover" />
+                <Image src={l.image} alt={l.nameBn} width={88} height={88} className="h-[88px] w-[88px] rounded-md object-cover" />
               </Link>
               <div className="min-w-0 flex-1">
                 <Link href={`/product/${l.slug}`} className="font-semibold hover:text-forest">{l.nameBn}</Link>

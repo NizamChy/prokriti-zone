@@ -1,7 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { effectivePrice, getProduct } from "@/lib/catalog";
+import { effectivePrice, isInStock } from "@/lib/catalog";
+import { getProducts } from "@/lib/products";
 import { getZone } from "@/lib/site";
 import { BD_PHONE, normalisePhone } from "@/lib/orders";
 import { serviceClient } from "@/lib/supabase/service";
@@ -32,11 +33,12 @@ export async function placeOrder(_prev: CheckoutState, form: FormData): Promise<
   if (!zone) return fail("ডেলিভারি এলাকা নির্বাচন করুন।");
 
   // Re-price every line on the server; never trust prices sent by the browser.
+  const catalog = await getProducts();
   const lines = items.flatMap((i) => {
-    const product = getProduct(i.slug);
+    const product = catalog.find((p) => p.slug === i.slug);
     const variant = product?.variants.find((v) => v.label === i.label);
     const qty = Math.floor(Number(i.qty));
-    if (!product || !variant || !(qty > 0 && qty <= 50)) return [];
+    if (!product || !variant || !isInStock(product) || !(qty > 0 && qty <= 50)) return [];
     return [{ slug: product.slug, name: product.nameBn, label: variant.label, qty, price: effectivePrice(variant) }];
   });
   if (!lines.length) return fail("আপনার কার্ট খালি।");

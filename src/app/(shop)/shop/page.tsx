@@ -4,12 +4,13 @@ import { Suspense } from "react";
 import { SearchX } from "lucide-react";
 import { CategoryChips } from "@/components/category-chips";
 import { ProductCard } from "@/components/product-card";
-import { products, toBn } from "@/lib/catalog";
+import { toBn } from "@/lib/catalog";
+import { getProducts } from "@/lib/products";
 
 export const metadata: Metadata = { title: "সব পণ্য" };
 
 async function Results({ searchParams }: { searchParams: PageProps<"/shop">["searchParams"] }) {
-  const { q } = await searchParams;
+  const [{ q }, products] = await Promise.all([searchParams, getProducts()]);
   const raw = typeof q === "string" ? q.trim() : "";
   const query = raw.toLowerCase();
   const list = query

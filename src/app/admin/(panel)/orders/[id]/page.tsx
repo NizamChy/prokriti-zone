@@ -22,6 +22,11 @@ async function OrderDetail({ params }: { params: PageProps<"/admin/orders/[id]">
   if (!data) notFound();
   const order = data as OrderRow & { order_items: OrderItemRow[] };
   const items = [...order.order_items].sort((a, b) => a.id - b.id);
+  const { data: photos } = await serviceClient()
+    .from("products")
+    .select("slug, image_url")
+    .in("slug", items.map((i) => i.product_slug));
+  const photoOf = (slug: string) => productImage({ slug, image: photos?.find((p) => p.slug === slug)?.image_url });
   const wa = `https://wa.me/88${order.phone}`;
 
   return (
@@ -46,7 +51,7 @@ async function OrderDetail({ params }: { params: PageProps<"/admin/orders/[id]">
               {items.map((it) => (
                 <li key={it.id} className="flex items-center gap-3 py-3">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={productImage(it.product_slug)} alt="" className="size-14 shrink-0 rounded-lg border border-line object-cover" />
+                  <img src={photoOf(it.product_slug)} alt="" className="size-14 shrink-0 rounded-lg border border-line object-cover" />
                   <div className="min-w-0 flex-1">
                     <div className="font-semibold">{it.product_name}</div>
                     <div className="text-sm text-muted">

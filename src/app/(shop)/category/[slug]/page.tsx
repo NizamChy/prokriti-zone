@@ -3,7 +3,8 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { CategoryChips } from "@/components/category-chips";
 import { ProductCard } from "@/components/product-card";
-import { categories, categoryImage, getCategory, productsIn, toBn } from "@/lib/catalog";
+import { categories, categoryImage, getCategory, toBn } from "@/lib/catalog";
+import { productsIn } from "@/lib/products";
 
 export function generateStaticParams() {
   return categories.map((c) => ({ slug: c.slug }));
@@ -18,7 +19,7 @@ export default async function CategoryPage({ params }: PageProps<"/category/[slu
   const { slug } = await params;
   const cat = getCategory(slug);
   if (!cat) notFound();
-  const list = productsIn(slug);
+  const list = await productsIn(slug);
 
   return (
     <div className="container-pz pt-3">

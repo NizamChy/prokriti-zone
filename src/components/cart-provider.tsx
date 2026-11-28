@@ -1,11 +1,12 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { effectivePrice, getProduct } from "@/lib/catalog";
+import { effectivePrice, isInStock, productImage } from "@/lib/catalog";
+import type { CartProduct } from "@/lib/products";
 
 export type CartItem = { slug: string; label: string; qty: number };
 
-export type CartLine = CartItem & { nameBn: string; unitPrice: number; lineTotal: number };
+export type CartLine = CartItem & { nameBn: string; image: string; unitPrice: number; lineTotal: number };
 
 type CartContextValue = {
   items: CartItem[];
@@ -26,7 +27,7 @@ type CartContextValue = {
 const CartContext = createContext<CartContextValue | null>(null);
 const STORAGE_KEY = "pz-cart-v1";
 
-export function CartProvider({ children }: { children: React.ReactNode }) {
+export function CartProvider({ children, products }: { children: React.ReactNode; products: CartProduct[] }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [ready, setReady] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -77,11 +78,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo(() => {
     const lines: CartLine[] = items.flatMap((item) => {
-      const product = getProduct(item.slug);
+      // Lines whose product was removed, hidden or sold out drop out of the cart.
+      const product = products.find((p) => p.slug === item.slug);
       const variant = product?.variants.find((v) => v.label === item.label);
-      if (!product || !variant) return [];
+      if (!product || !variant || !isInStock(product)) return [];
       const unitPrice = effectivePrice(variant);
-      return [{ ...item, nameBn: product.nameBn, unitPrice, lineTotal: unitPrice * item.qty }];
+      return [{ ...item, nameBn: product.nameBn, image: productImage(product), unitPrice, lineTotal: unitPrice * item.qty }];
     });
     return {
       items,
@@ -97,7 +99,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       remove,
       clear,
     };
-  }, [items, ready, drawerOpen, bumpKey, add, setQty, remove, clear]);
+  }, [items, products, ready, drawerOpen, bumpKey, add, setQty, remove, clear]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
