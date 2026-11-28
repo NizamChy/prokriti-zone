@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { CategoryChips } from "@/components/category-chips";
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: PageProps<"/category/[slug]">
   return cat ? { title: cat.nameBn, description: cat.blurb } : {};
 }
 
-export default async function CategoryPage({ params }: PageProps<"/category/[slug]">) {
+async function CategoryPageContent({ params }: { params: PageProps<"/category/[slug]">["params"] }) {
   const { slug } = await params;
   const cat = getCategory(slug);
   if (!cat) notFound();
@@ -38,5 +39,14 @@ export default async function CategoryPage({ params }: PageProps<"/category/[slu
         {list.map((p, i) => <ProductCard key={p.slug} product={p} priority={i < 4} />)}
       </div>
     </div>
+  );
+}
+
+// params are read inside <Suspense> so navigation shows the skeleton instantly.
+export default function CategoryPage({ params }: PageProps<"/category/[slug]">) {
+  return (
+    <Suspense fallback={<div className="container-pz animate-pulse pt-3"><div className="h-56 rounded-lg bg-sand" /><div className="mt-8 grid grid-cols-2 gap-5 lg:grid-cols-4">{Array.from({ length: 4 }, (_, i) => <div key={i} className="aspect-[3/4] rounded-lg bg-sand" />)}</div></div>}>
+      <CategoryPageContent params={params} />
+    </Suspense>
   );
 }

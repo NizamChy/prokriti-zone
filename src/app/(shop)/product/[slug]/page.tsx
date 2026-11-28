@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -29,7 +30,7 @@ const promises = [
   { Icon: Truck, text: "সারাদেশে ডেলিভারি" },
 ];
 
-export default async function ProductPage({ params }: PageProps<"/product/[slug]">) {
+async function ProductPageContent({ params }: { params: PageProps<"/product/[slug]">["params"] }) {
   const { slug } = await params;
   const product = await getProduct(slug);
   if (!product) notFound();
@@ -124,5 +125,14 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
         </section>
       )}
     </div>
+  );
+}
+
+// params are read inside <Suspense> so navigation shows the skeleton instantly.
+export default function ProductPage({ params }: PageProps<"/product/[slug]">) {
+  return (
+    <Suspense fallback={<div className="container-pz grid animate-pulse gap-8 py-8 lg:grid-cols-2"><div className="aspect-square rounded-lg bg-sand" /><div className="space-y-4"><div className="h-10 w-2/3 rounded bg-sand" /><div className="h-6 w-1/2 rounded bg-sand" /><div className="h-40 rounded bg-sand" /></div></div>}>
+      <ProductPageContent params={params} />
+    </Suspense>
   );
 }

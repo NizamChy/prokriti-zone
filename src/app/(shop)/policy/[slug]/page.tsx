@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { deliveryZones } from "@/lib/site";
 
@@ -45,7 +46,7 @@ export async function generateMetadata({ params }: PageProps<"/policy/[slug]">):
   return p ? { title: p.title } : {};
 }
 
-export default async function PolicyPage({ params }: PageProps<"/policy/[slug]">) {
+async function PolicyPageContent({ params }: { params: PageProps<"/policy/[slug]">["params"] }) {
   const policy = policies[(await params).slug];
   if (!policy) notFound();
   return (
@@ -57,5 +58,14 @@ export default async function PolicyPage({ params }: PageProps<"/policy/[slug]">
         ))}
       </ul>
     </div>
+  );
+}
+
+// params are read inside <Suspense> so navigation shows the skeleton instantly.
+export default function PolicyPage({ params }: PageProps<"/policy/[slug]">) {
+  return (
+    <Suspense fallback={<div className="container-pz max-w-3xl animate-pulse py-12"><div className="h-10 w-1/2 rounded bg-sand" /><div className="mt-6 h-48 rounded bg-sand" /></div>}>
+      <PolicyPageContent params={params} />
+    </Suspense>
   );
 }
