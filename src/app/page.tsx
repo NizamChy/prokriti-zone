@@ -1,190 +1,174 @@
 import Image from "next/image";
 import Link from "next/link";
+import {
+  Award,
+  FlaskConical,
+  HeartHandshake,
+  Leaf,
+  PackageCheck,
+  ShieldCheck,
+  Sprout,
+  Truck,
+  Wallet,
+  type LucideIcon,
+} from "lucide-react";
+import { DealSection } from "@/components/deal-section";
+import { HeroSlider } from "@/components/hero-slider";
 import { ProductCard } from "@/components/product-card";
-import { categories, products, productsIn, toBn } from "@/lib/catalog";
+import { bestDiscount, categories, categoryImage, products, productsIn } from "@/lib/catalog";
 
-const features = [
-  { icon: "🌿", title: "১০০% প্রাকৃতিক", text: "কোনো প্রিজারভেটিভ, কৃত্রিম রং বা ভেজাল নেই" },
-  { icon: "💵", title: "ক্যাশ অন ডেলিভারি", text: "পণ্য হাতে পেয়ে টাকা পরিশোধ করুন" },
-  { icon: "🚚", title: "সারাদেশে ডেলিভারি", text: "ঢাকায় ১-২ দিন, ঢাকার বাইরে ২-৪ দিন" },
-  { icon: "🔄", title: "সহজ রিটার্ন", text: "পণ্যে সমস্যা থাকলে পরিবর্তন বা ফেরত" },
+const steps: { Icon: LucideIcon; title: string; text: string }[] = [
+  { Icon: Sprout, title: "সংগ্রহ", text: "বিশ্বস্ত কৃষক ও উৎপাদকের কাছ থেকে সরাসরি কাঁচামাল আনি" },
+  { Icon: FlaskConical, title: "বাছাই ও পরিষ্কার", text: "ধুলা, ভাঙা দানা ও ভেজাল হাতে বেছে আলাদা করি" },
+  { Icon: PackageCheck, title: "প্যাকেট", text: "বায়ুরোধী প্যাকেটে ভরে তারিখসহ সিল করি" },
+  { Icon: Truck, title: "ডেলিভারি", text: "ফোনে কনফার্ম করে কুরিয়ারে আপনার ঠিকানায় পাঠাই" },
 ];
 
-const reviews = [
-  { name: "সাবরিনা আক্তার", place: "মিরপুর, ঢাকা", text: "চিয়া সিড আর পামকিন সিড দুটোই খুব ফ্রেশ ছিল। প্যাকেজিংও সুন্দর।" },
-  { name: "রাশেদ হাসান", place: "চট্টগ্রাম", text: "অপরাজিতা চা প্রথমবার খেলাম, রং আর স্বাদ দুটোই চমৎকার। ডেলিভারিও দ্রুত।" },
-  { name: "নুসরাত জাহান", place: "সিলেট", text: "বিটরুট পাউডার বাচ্চার জন্য নিয়েছিলাম, স্মুদিতে মিশিয়ে দিই। খুব কাজের।" },
+const reasonsLeft: { Icon: LucideIcon; title: string; text: string }[] = [
+  { Icon: Leaf, title: "১০০% প্রাকৃতিক", text: "কোনো প্রিজারভেটিভ, কৃত্রিম রং বা ফ্লেভার মেশানো হয় না।" },
+  { Icon: ShieldCheck, title: "ভেজালমুক্ত", text: "প্রতিটি ব্যাচ পাঠানোর আগে আমরা নিজেরা দেখে নিই।" },
+  { Icon: Award, title: "বাছাই করা মান", text: "বড় দানা ও তাজা স্টক, পুরনো মাল নয়।" },
+];
+
+const reasonsRight: { Icon: LucideIcon; title: string; text: string }[] = [
+  { Icon: Wallet, title: "ক্যাশ অন ডেলিভারি", text: "পণ্য হাতে পেয়ে দেখে তারপর টাকা দিন।" },
+  { Icon: Truck, title: "সারাদেশে ডেলিভারি", text: "ঢাকায় ১-২ দিন, ঢাকার বাইরে ২-৪ দিনে।" },
+  { Icon: HeartHandshake, title: "সহজ রিটার্ন", text: "ভুল বা ক্ষতিগ্রস্ত পণ্য ডেলিভারির সময়েই ফেরত দিন।" },
 ];
 
 const faqs = [
-  { q: "কিভাবে অর্ডার করব?", a: "পণ্য কার্টে যোগ করে চেকআউট পেজে নাম, ফোন নম্বর ও ঠিকানা দিন। আমাদের প্রতিনিধি ফোন করে অর্ডার নিশ্চিত করবেন।" },
+  { q: "কিভাবে অর্ডার করব?", a: "পণ্য কার্টে যোগ করে চেকআউটে নাম, ফোন নম্বর ও ঠিকানা দিন। আমাদের প্রতিনিধি ফোন করে অর্ডার নিশ্চিত করবেন।" },
   { q: "ডেলিভারি চার্জ কত?", a: "ঢাকার ভিতরে ৳৬০, ঢাকার আশেপাশে (সাব ঢাকা) ৳৭০ এবং ঢাকার বাইরে ৳১০০।" },
   { q: "পেমেন্ট কিভাবে করব?", a: "এখন আমরা ক্যাশ অন ডেলিভারি নিচ্ছি। পণ্য হাতে পেয়ে ডেলিভারিম্যানকে টাকা দিন।" },
-  { q: "পণ্যে সমস্যা থাকলে কী করব?", a: "ডেলিভারির সময়ই পণ্য দেখে নিন। কোনো সমস্যা থাকলে ২৪ ঘণ্টার মধ্যে আমাদের জানান।" },
+  { q: "পণ্যে সমস্যা থাকলে কী করব?", a: "ডেলিভারির সময়ই পণ্য দেখে নিন। পরে সমস্যা পেলে ২৪ ঘণ্টার মধ্যে ছবিসহ আমাদের জানান।" },
 ];
 
-function SectionHead({ title, sub, href }: { title: string; sub?: string; href?: string }) {
+function Reason({ Icon, title, text, align }: { Icon: LucideIcon; title: string; text: string; align: "left" | "right" }) {
   return (
-    <div className="mb-8 flex items-end justify-between gap-4">
+    <div className={`flex gap-4 ${align === "right" ? "lg:flex-row-reverse lg:text-right" : ""}`}>
+      <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-gold-50 text-gold-dark ring-1 ring-gold-light">
+        <Icon size={24} strokeWidth={1.8} />
+      </span>
       <div>
-        <h2 className="section-title">{title}</h2>
-        {sub && <p className="mt-1 text-muted">{sub}</p>}
+        <h3 className="text-lg font-bold">{title}</h3>
+        <span className={`mt-2 block h-0.5 w-12 bg-gold ${align === "right" ? "lg:ml-auto" : ""}`} />
+        <p className="mt-3 text-[15px] leading-relaxed text-muted">{text}</p>
       </div>
-      {href && (
-        <Link href={href} className="shrink-0 font-semibold text-gold-dark hover:underline">
-          সব দেখুন →
-        </Link>
-      )}
     </div>
   );
 }
 
 export default function Home() {
+  const dealCandidates = [...products].sort((a, b) => bestDiscount(b) - bestDiscount(a)).slice(0, 16);
   const bestSellers = products.filter((p) => p.bestSeller).slice(0, 8);
-  const combos = productsIn("combo");
   const teas = productsIn("herbal-tea").slice(0, 4);
-  const nuts = productsIn("nuts").slice(0, 4);
 
   return (
     <>
-      {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-gold-50 via-cream to-gold-light/60">
-        <div className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-gold/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-40 -left-20 h-96 w-96 rounded-full bg-leaf-light/15 blur-3xl" />
-        <div className="container-pz relative grid items-center gap-10 py-14 md:grid-cols-2 md:py-20">
-          <div>
-            <span className="inline-block rounded-full bg-white/80 px-4 py-1.5 text-sm font-semibold text-leaf shadow-sm">
-              🌿 ১০০% প্রাকৃতিক · ভেজালমুক্ত
-            </span>
-            <h1 className="mt-5 text-4xl font-bold leading-tight text-leaf-dark md:text-5xl">
-              প্রকৃতির <span className="text-gold-dark">খাঁটি স্বাদ</span>,<br /> আপনার দোরগোড়ায়
-            </h1>
-            <p className="mt-5 max-w-lg text-lg text-muted">
-              চিয়া সিড থেকে ফুলের চা — বাছাই করা স্বাস্থ্যকর খাবার, স্বাস্থ্যসম্মত প্যাকেটে। সারা বাংলাদেশে ক্যাশ অন ডেলিভারি।
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/shop" className="btn-gold">এখনই কিনুন</Link>
-              <Link href="/category/combo" className="btn-outline">কম্বো অফার দেখুন</Link>
-            </div>
-            <div className="mt-8 flex gap-8 text-sm">
-              <div><p className="text-2xl font-bold text-leaf-dark">{toBn(products.length)}+</p><p className="text-muted">প্রাকৃতিক পণ্য</p></div>
-              <div><p className="text-2xl font-bold text-leaf-dark">৬৪</p><p className="text-muted">জেলায় ডেলিভারি</p></div>
-              <div><p className="text-2xl font-bold text-leaf-dark">৳৬০</p><p className="text-muted">ঢাকায় ডেলিভারি</p></div>
-            </div>
-          </div>
-          <div className="relative mx-auto w-full max-w-md">
-            <div className="absolute inset-6 rounded-full bg-gold/25 blur-2xl" />
-            <div className="relative rounded-[2.5rem] bg-white p-8 shadow-xl">
-              <Image src="/brand/logo.png" alt="প্রকৃতি জোন" width={480} height={320} priority className="w-full h-auto" />
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* Hero + overlapping category strip (Figma: Group 69) */}
+      <div className="container-pz pt-3">
+        <HeroSlider />
+        <nav
+          aria-label="ক্যাটাগরি"
+          className="relative z-10 mx-auto -mt-16 max-w-[1080px] rounded-lg bg-white px-2 py-6 shadow-soft sm:-mt-20 sm:px-6 sm:py-8"
+        >
+          <ul className="no-scrollbar flex snap-x gap-2 overflow-x-auto sm:justify-between">
+            {categories.map((c) => (
+              <li key={c.slug} className="snap-start">
+                <Link href={`/category/${c.slug}`} className="group flex w-[92px] flex-col items-center gap-3 rounded-lg p-1 text-center sm:w-[104px]">
+                  <span className="relative h-[72px] w-[72px] overflow-hidden rounded-full ring-2 ring-transparent transition group-hover:ring-gold sm:h-20 sm:w-20">
+                    <Image src={categoryImage(c)} alt="" fill sizes="80px" className="object-cover transition-transform duration-500 group-hover:scale-110" />
+                  </span>
+                  <span className="text-[14px] font-medium leading-tight text-ink/80 group-hover:text-forest sm:text-[15px]">{c.nameBn}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
 
-      {/* Features */}
-      <section className="container-pz -mt-8 relative z-10">
-        <div className="grid grid-cols-2 gap-4 rounded-3xl bg-white p-6 shadow-md md:grid-cols-4">
-          {features.map((f) => (
-            <div key={f.title} className="flex items-start gap-3">
-              <span className="text-3xl">{f.icon}</span>
-              <div>
-                <p className="font-semibold text-leaf-dark">{f.title}</p>
-                <p className="text-sm text-muted">{f.text}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Categories */}
-      <section className="container-pz mt-16">
-        <SectionHead title="ক্যাটাগরি অনুযায়ী কিনুন" sub="আপনার প্রয়োজনের পণ্যটি খুঁজে নিন" />
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-          {categories.map((c) => (
-            <Link
-              key={c.slug}
-              href={`/category/${c.slug}`}
-              className="group rounded-2xl border border-gold-light bg-white p-5 text-center transition hover:border-gold hover:shadow-md"
-            >
-              <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-gold-50 text-3xl transition group-hover:bg-gold-light">
-                {c.icon}
-              </span>
-              <p className="mt-3 font-semibold text-leaf-dark">{c.nameBn}</p>
-              <p className="mt-1 text-xs text-muted">{toBn(productsIn(c.slug).length)}টি পণ্য</p>
-            </Link>
-          ))}
-        </div>
-      </section>
+      <DealSection candidates={dealCandidates} />
 
       {/* Best sellers */}
-      <section className="container-pz mt-16">
-        <SectionHead title="সবচেয়ে জনপ্রিয়" sub="গ্রাহকদের সবচেয়ে পছন্দের পণ্য" href="/shop" />
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+      <section className="container-pz mt-24" aria-labelledby="best-title">
+        <div className="mx-auto max-w-xl text-center">
+          <h2 id="best-title" className="section-title">সবচেয়ে বেশি বিক্রি হওয়া</h2>
+          <p className="mt-3 text-muted">আমাদের গ্রাহকরা বারবার যে পণ্যগুলো অর্ডার করেন</p>
+        </div>
+        <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
           {bestSellers.map((p) => <ProductCard key={p.slug} product={p} />)}
         </div>
+        <div className="mt-10 text-center">
+          <Link href="/shop" className="btn btn-gold px-8">সব পণ্য দেখুন</Link>
+        </div>
       </section>
 
-      {/* Combo banner */}
-      <section className="container-pz mt-16">
-        <div className="grid items-center gap-8 overflow-hidden rounded-3xl bg-leaf-dark p-8 text-white md:grid-cols-[1fr_2fr] md:p-12">
-          <div>
-            <p className="font-semibold text-gold">🎁 বিশেষ অফার</p>
-            <h2 className="mt-2 text-3xl font-bold">কম্বোতে কিনুন, বেশি সাশ্রয় করুন</h2>
-            <p className="mt-3 text-white/75">জনপ্রিয় পণ্যগুলো একসাথে, কম দামে।</p>
-            <Link href="/category/combo" className="btn-gold mt-6">সব কম্বো দেখুন</Link>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-3 text-ink">
-            {combos.map((p) => <ProductCard key={p.slug} product={p} />)}
+      {/* Dark photo band (Figma: Group 60) */}
+      <section className="container-pz mt-24" aria-labelledby="process-title">
+        <div className="relative overflow-hidden rounded-lg bg-ink">
+          <Image src="/images/site/section-bg.jpg" alt="" fill sizes="1240px" className="object-cover opacity-45" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/55 to-black/80" />
+          <div className="relative px-6 py-16 text-center text-white sm:px-12 sm:py-20">
+            <h2 id="process-title" className="section-title text-white">মাঠ থেকে আপনার রান্নাঘরে</h2>
+            <p className="mx-auto mt-4 max-w-xl text-white/75">প্রতিটি প্যাকেট চারটি ধাপ পার হয়ে আপনার কাছে পৌঁছায়।</p>
+            <ol className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+              {steps.map(({ Icon, title, text }, i) => (
+                <li key={title} className="flex flex-col items-center">
+                  <span className="relative grid h-20 w-20 place-items-center rounded-full bg-white/10 ring-1 ring-white/25 backdrop-blur">
+                    <Icon size={32} strokeWidth={1.6} className="text-gold-light" />
+                    <span className="absolute -right-1 -top-1 grid h-7 w-7 place-items-center rounded-full bg-gold font-en text-sm font-bold">
+                      {i + 1}
+                    </span>
+                  </span>
+                  <h3 className="mt-5 text-xl font-bold">{title}</h3>
+                  <p className="mt-2 max-w-[240px] text-[15px] text-white/70">{text}</p>
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
       </section>
 
-      {/* Category rows */}
-      <section className="container-pz mt-16">
-        <SectionHead title="হারবাল ও ফুলের চা" sub="ক্যাফেইনমুক্ত, প্রশান্তির চুমুক" href="/category/herbal-tea" />
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      {/* Herbal tea row */}
+      <section className="container-pz mt-24" aria-labelledby="tea-title">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <h2 id="tea-title" className="section-title">হারবাল ও ফুলের চা</h2>
+            <p className="mt-3 text-muted">ক্যাফেইন ছাড়া, প্রশান্তির চুমুক</p>
+          </div>
+          <Link href="/category/herbal-tea" className="shrink-0 font-bold text-gold-dark hover:underline">সব চা দেখুন</Link>
+        </div>
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
           {teas.map((p) => <ProductCard key={p.slug} product={p} />)}
         </div>
       </section>
 
-      <section className="container-pz mt-16">
-        <SectionHead title="বাদাম ও নাট" sub="প্রতিদিনের এনার্জির জন্য" href="/category/nuts" />
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          {nuts.map((p) => <ProductCard key={p.slug} product={p} />)}
+      {/* Why choose us (Figma: Why Choose Us) */}
+      <section className="container-pz mt-24" aria-labelledby="why-title">
+        <div className="mx-auto max-w-xl text-center">
+          <h2 id="why-title" className="section-title">কেন প্রকৃতি জোন</h2>
+          <p className="mt-3 text-muted">খাবারের মান নিয়ে আমরা কোনো আপস করি না।</p>
         </div>
-      </section>
-
-      {/* Reviews */}
-      <section className="mt-20 bg-gold-50 py-16">
-        <div className="container-pz">
-          <SectionHead title="গ্রাহকরা যা বলছেন" />
-          <div className="grid gap-5 md:grid-cols-3">
-            {reviews.map((r) => (
-              <figure key={r.name} className="rounded-2xl bg-white p-6 shadow-sm">
-                <p className="text-gold">★★★★★</p>
-                <blockquote className="mt-3 text-ink/90">“{r.text}”</blockquote>
-                <figcaption className="mt-4 text-sm">
-                  <span className="font-semibold text-leaf-dark">{r.name}</span>
-                  <span className="text-muted"> · {r.place}</span>
-                </figcaption>
-              </figure>
-            ))}
+        <div className="mt-12 grid items-center gap-10 lg:grid-cols-[1fr_minmax(0,460px)_1fr]">
+          <div className="space-y-10">{reasonsLeft.map((r) => <Reason key={r.title} {...r} align="right" />)}</div>
+          <div className="relative mx-auto aspect-square w-full max-w-[460px] overflow-hidden rounded-lg">
+            <Image src="/images/site/why-us.jpg" alt="বাটিতে বাদাম ও বীজ" fill sizes="460px" className="object-cover" />
           </div>
-          <p className="mt-4 text-xs text-muted">* নমুনা রিভিউ — লঞ্চের পর আসল গ্রাহকের রিভিউ দিয়ে বদলানো হবে।</p>
+          <div className="space-y-10">{reasonsRight.map((r) => <Reason key={r.title} {...r} align="left" />)}</div>
         </div>
       </section>
 
       {/* FAQ */}
-      <section className="container-pz mt-16 max-w-3xl">
-        <SectionHead title="সচরাচর জিজ্ঞাসা" />
-        <div className="space-y-3">
+      <section className="container-pz mt-24 max-w-3xl" aria-labelledby="faq-title">
+        <h2 id="faq-title" className="section-title text-center">সচরাচর জিজ্ঞাসা</h2>
+        <div className="mt-8 divide-y divide-line rounded-lg border border-line">
           {faqs.map((f) => (
-            <details key={f.q} className="group rounded-2xl border border-gold-light bg-white p-5 open:shadow-sm">
-              <summary className="flex cursor-pointer list-none items-center justify-between font-semibold text-leaf-dark">
+            <details key={f.q} className="group px-5 [&_summary::-webkit-details-marker]:hidden">
+              <summary className="flex cursor-pointer items-center justify-between gap-4 py-5 font-semibold">
                 {f.q}
-                <span className="text-gold transition group-open:rotate-45">＋</span>
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-gold-50 text-gold-dark transition-transform duration-300 group-open:rotate-45">+</span>
               </summary>
-              <p className="mt-3 text-muted">{f.a}</p>
+              <p className="pb-5 leading-relaxed text-muted">{f.a}</p>
             </details>
           ))}
         </div>

@@ -7,7 +7,7 @@ import { taka, toBn } from "@/lib/catalog";
 import { deliveryZones } from "@/lib/site";
 import { placeOrder, type CheckoutState } from "./actions";
 
-const input = "w-full rounded-xl border-2 border-gold-light bg-white px-4 py-3 outline-none focus:border-gold";
+const input = "w-full rounded-xl border border-line bg-white px-4 py-3 outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/20";
 
 export function CheckoutForm() {
   const { items, lines, subtotal, ready } = useCart();
@@ -18,9 +18,9 @@ export function CheckoutForm() {
   if (!ready) return <p className="mt-10 text-muted">লোড হচ্ছে…</p>;
   if (!lines.length) {
     return (
-      <div className="mt-10 rounded-3xl bg-white p-10 text-center">
+      <div className="mt-10 rounded-lg border border-line bg-white p-10 text-center">
         <p>আপনার কার্ট খালি।</p>
-        <Link href="/shop" className="btn-gold mt-4">পণ্য দেখুন</Link>
+        <Link href="/shop" className="btn btn-gold mt-4">পণ্য দেখুন</Link>
       </div>
     );
   }
@@ -31,7 +31,7 @@ export function CheckoutForm() {
       {/* Zone travels in a hidden input: a form reset after a failed submit would
           otherwise send the radio's default instead of the zone shown on screen. */}
       <input type="hidden" name="zone" value={zoneId} />
-      <div className="space-y-4 rounded-3xl bg-white p-6 shadow-sm">
+      <div className="space-y-4 rounded-lg border border-line bg-white p-6">
         <label className="block">
           <span className="mb-1 block font-semibold">আপনার নাম *</span>
           <input name="name" defaultValue={state.values?.name} required className={input} placeholder="পূর্ণ নাম" />
@@ -74,8 +74,8 @@ export function CheckoutForm() {
         </label>
       </div>
 
-      <aside className="h-fit rounded-3xl bg-white p-6 shadow-sm">
-        <h2 className="text-lg font-bold text-leaf-dark">অর্ডার সারাংশ</h2>
+      <aside className="h-fit rounded-lg border border-line bg-white p-6">
+        <h2 className="text-lg font-bold text-ink">অর্ডার সারাংশ</h2>
         <ul className="mt-4 space-y-2 text-sm">
           {lines.map((l) => (
             <li key={l.slug + l.label} className="flex justify-between gap-3">
@@ -91,9 +91,9 @@ export function CheckoutForm() {
             <span>সর্বমোট</span><span className="text-gold-dark">{taka(subtotal + zone.charge)}</span>
           </p>
         </div>
-        <p className="mt-4 rounded-xl bg-gold-50 p-3 text-sm">💵 পেমেন্ট: <b>ক্যাশ অন ডেলিভারি</b></p>
+        <p className="mt-4 rounded-xl bg-gold-50 p-3 text-sm">পেমেন্ট: <b>ক্যাশ অন ডেলিভারি</b></p>
         {state.error && <p className="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-700">{state.error}</p>}
-        <button disabled={pending} className="btn-gold mt-5 w-full text-lg disabled:opacity-60">
+        <button disabled={pending} className="btn btn-gold mt-5 w-full text-lg disabled:opacity-60">
           {pending ? "অর্ডার হচ্ছে…" : "অর্ডার কনফার্ম করুন"}
         </button>
       </aside>

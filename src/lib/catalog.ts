@@ -10,7 +10,8 @@ export type Category = {
   nameBn: string;
   nameEn: string;
   blurb: string;
-  icon: string;
+  /** product slug whose photo represents the category */
+  cover: string;
 };
 
 export type Product = {
@@ -27,15 +28,15 @@ export type Product = {
 };
 
 export const categories: Category[] = [
-  { slug: "seeds", nameBn: "বীজ ও সিড", nameEn: "Seeds", blurb: "ফাইবার ও ওমেগা-৩ এর প্রাকৃতিক উৎস", icon: "🌱" },
-  { slug: "superfood-powder", nameBn: "সুপারফুড পাউডার", nameEn: "Superfood Powder", blurb: "প্রতিদিনের পুষ্টি, এক চামচে", icon: "💪" },
-  { slug: "spice-powder", nameBn: "মসলা পাউডার", nameEn: "Spice Powder", blurb: "ভেজালমুক্ত ঘরোয়া মসলা", icon: "🌶️" },
-  { slug: "leafy-powder", nameBn: "শাক পাউডার", nameEn: "Leafy Green Powder", blurb: "সবুজ শাকের গুণ, সারা বছর", icon: "🥬" },
-  { slug: "nuts", nameBn: "বাদাম ও নাট", nameEn: "Nuts", blurb: "বাছাই করা প্রিমিয়াম বাদাম", icon: "🥜" },
-  { slug: "herbal-tea", nameBn: "হারবাল ও ফুলের চা", nameEn: "Herbal & Flower Tea", blurb: "ক্যাফেইনমুক্ত প্রশান্তির চা", icon: "🍵" },
-  { slug: "traditional-snacks", nameBn: "ঐতিহ্যবাহী নাস্তা", nameEn: "Traditional Snacks", blurb: "গ্রামের স্বাদ, ঘরে বানানো", icon: "🍘" },
-  { slug: "beauty", nameBn: "রূপচর্চা", nameEn: "Beauty", blurb: "প্রাকৃতিক রূপচর্চার উপকরণ", icon: "🌿" },
-  { slug: "combo", nameBn: "কম্বো অফার", nameEn: "Combo Offers", blurb: "একসাথে কিনলে বেশি সাশ্রয়", icon: "🎁" },
+  { slug: "seeds", nameBn: "বীজ ও সিড", nameEn: "Seeds", blurb: "ফাইবার ও ওমেগা-৩ এর প্রাকৃতিক উৎস", cover: "chia-seed" },
+  { slug: "superfood-powder", nameBn: "সুপারফুড পাউডার", nameEn: "Superfood Powder", blurb: "প্রতিদিনের পুষ্টি, এক চামচে", cover: "beetroot-powder" },
+  { slug: "spice-powder", nameBn: "মসলা পাউডার", nameEn: "Spice Powder", blurb: "ভেজালমুক্ত ঘরোয়া মসলা", cover: "chili-powder" },
+  { slug: "leafy-powder", nameBn: "শাক পাউডার", nameEn: "Leafy Green Powder", blurb: "সবুজ শাকের গুণ, সারা বছর", cover: "spinach-powder" },
+  { slug: "nuts", nameBn: "বাদাম ও নাট", nameEn: "Nuts", blurb: "বাছাই করা প্রিমিয়াম বাদাম", cover: "cashew-nut" },
+  { slug: "herbal-tea", nameBn: "হারবাল ও ফুলের চা", nameEn: "Herbal & Flower Tea", blurb: "ক্যাফেইনমুক্ত প্রশান্তির চা", cover: "butterfly-pea-tea" },
+  { slug: "traditional-snacks", nameBn: "ঐতিহ্যবাহী নাস্তা", nameEn: "Traditional Snacks", blurb: "গ্রামের স্বাদ, ঘরে বানানো", cover: "narkel-naru" },
+  { slug: "beauty", nameBn: "রূপচর্চা", nameEn: "Beauty", blurb: "প্রাকৃতিক রূপচর্চার উপকরণ", cover: "mehedi-powder" },
+  { slug: "combo", nameBn: "কম্বো অফার", nameEn: "Combo Offers", blurb: "একসাথে কিনলে বেশি সাশ্রয়", cover: "pumpkin-sunflower-combo" },
 ];
 
 // Shorthand helpers to keep the list readable.
@@ -217,3 +218,13 @@ export const discountPercent = (variant: Variant) =>
 const bnDigits = "০১২৩৪৫৬৭৮৯";
 export const toBn = (n: number | string) => String(n).replace(/\d/g, (d) => bnDigits[Number(d)]);
 export const taka = (n: number) => `৳${toBn(n.toLocaleString("en-IN"))}`;
+
+export const productImage = (slug: string) => `/images/products/${slug}.jpg`;
+export const categoryImage = (c: Category) => productImage(c.cover);
+
+/** Lowest and highest selling price across a product's variants. */
+export const priceRange = (p: Product) => {
+  const prices = p.variants.map(effectivePrice);
+  return { min: Math.min(...prices), max: Math.max(...prices) };
+};
+export const bestDiscount = (p: Product) => Math.max(...p.variants.map(discountPercent));

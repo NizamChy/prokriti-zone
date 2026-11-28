@@ -1,21 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { ShoppingBag } from "lucide-react";
 import { useCart } from "./cart-provider";
 
 export function QuickAdd({ slug, label }: { slug: string; label: string }) {
-  const { add } = useCart();
-  const [added, setAdded] = useState(false);
+  const { add, setDrawerOpen } = useCart();
   return (
     <button
       onClick={() => {
         add(slug, label);
-        setAdded(true);
-        setTimeout(() => setAdded(false), 1500);
+        setDrawerOpen(true);
       }}
-      className="w-full rounded-full bg-gold py-2 text-sm font-semibold text-white transition hover:bg-gold-dark"
+      className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-gold text-[15px] font-semibold text-gold-dark transition hover:bg-gold hover:text-white active:scale-[0.97]"
     >
-      {added ? "✓ কার্টে যোগ হয়েছে" : "কার্টে যোগ করুন"}
+      <ShoppingBag size={17} /> কার্টে যোগ করুন
     </button>
   );
 }

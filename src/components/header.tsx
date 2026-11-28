@@ -2,104 +2,221 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { categories, toBn } from "@/lib/catalog";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { ChevronDown, Menu, Phone, Search, ShoppingBag, Truck, X } from "lucide-react";
+import { categories, categoryImage, toBn } from "@/lib/catalog";
 import { site } from "@/lib/site";
 import { useCart } from "./cart-provider";
 
-export function Header() {
-  const { count } = useCart();
-  const [open, setOpen] = useState(false);
-  const [q, setQ] = useState("");
-  const router = useRouter();
+const nav = [
+  { href: "/", label: "হোম" },
+  { href: "/shop", label: "সব পণ্য" },
+  { href: "/category/combo", label: "কম্বো অফার" },
+  { href: "/about", label: "আমাদের সম্পর্কে" },
+];
 
-  const search = (e: React.FormEvent) => {
-    e.preventDefault();
-    router.push(`/shop?q=${encodeURIComponent(q.trim())}`);
-    setOpen(false);
-  };
+function SearchBox({ onDone, autoFocus }: { onDone?: () => void; autoFocus?: boolean }) {
+  const router = useRouter();
+  const [q, setQ] = useState("");
+  return (
+    <form
+      role="search"
+      onSubmit={(e) => {
+        e.preventDefault();
+        router.push(q.trim() ? `/shop?q=${encodeURIComponent(q.trim())}` : "/shop");
+        onDone?.();
+      }}
+      className="flex h-11 w-full items-center rounded-full bg-white pl-5 pr-1.5 ring-1 ring-black/5"
+    >
+      <input
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        autoFocus={autoFocus}
+        aria-label="পণ্য খুঁজুন"
+        placeholder="পণ্য খুঁজুন…"
+        className="min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted"
+      />
+      <button aria-label="খুঁজুন" className="grid h-8 w-8 place-items-center rounded-full text-ink hover:bg-gold-50">
+        <Search size={18} strokeWidth={2.2} />
+      </button>
+    </form>
+  );
+}
+
+function CartButton() {
+  const { count, bumpKey, setDrawerOpen } = useCart();
+  return (
+    <button
+      onClick={() => setDrawerOpen(true)}
+      aria-label={`কার্ট, ${toBn(count)}টি পণ্য`}
+      className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-forest ring-1 ring-black/5 transition hover:scale-105"
+    >
+      <ShoppingBag size={20} strokeWidth={2} />
+      {count > 0 && (
+        <span
+          key={bumpKey}
+          className="animate-bump absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-forest px-1 font-en text-[11px] font-bold text-white"
+        >
+          {toBn(count)}
+        </span>
+      )}
+    </button>
+  );
+}
+
+export function Header() {
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = usePathname();
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? "hidden" : "";
+  }, [menuOpen]);
 
   return (
-    <header className="sticky top-0 z-40 bg-white shadow-sm">
-      <div className="bg-leaf text-white text-sm">
-        <div className="container-pz flex items-center justify-between gap-4 py-2">
-          <p>🚚 সারা বাংলাদেশে ক্যাশ অন ডেলিভারি · ঢাকায় ডেলিভারি চার্জ মাত্র ৳৬০</p>
-          <a href={`tel:${site.hotline}`} className="hidden sm:block whitespace-nowrap font-semibold">
-            📞 {site.hotline}
+    <>
+      <div className="bg-forest text-[13px] text-white/90">
+        <div className="container-pz flex h-9 items-center justify-between gap-4">
+          <p className="flex items-center gap-2 truncate">
+            <Truck size={15} className="shrink-0 text-gold-light" />
+            সারা বাংলাদেশে ক্যাশ অন ডেলিভারি, ঢাকায় ডেলিভারি চার্জ ৳৬০
+          </p>
+          <a href={`tel:${site.hotline}`} className="hidden items-center gap-1.5 font-en font-semibold sm:flex hover:text-gold-light">
+            <Phone size={14} /> {site.hotline}
           </a>
         </div>
       </div>
 
-      <div className="container-pz flex items-center gap-4 py-3">
-        <button
-          className="md:hidden text-2xl text-leaf"
-          aria-label="মেনু"
-          onClick={() => setOpen((o) => !o)}
-        >
-          ☰
-        </button>
-        <Link href="/" className="shrink-0" aria-label={site.nameEn}>
-          <Image src="/brand/logo.png" alt="প্রকৃতি জোন লোগো" width={120} height={80} priority className="h-14 w-auto" />
-        </Link>
+      <header className="sticky top-0 z-40 pt-3 pb-2 transition-[padding] duration-300" data-scrolled={scrolled}>
+        <div className="container-pz">
+          <div
+            className={`relative flex items-center gap-3 rounded-[28px] bg-gold px-3 transition-all duration-300 md:rounded-full md:px-6 ${
+              scrolled ? "h-[64px] shadow-lift" : "h-[76px]"
+            }`}
+          >
+            {/* Mobile: menu */}
+            <button
+              onClick={() => setMenuOpen(true)}
+              aria-label="মেনু খুলুন"
+              className="grid h-11 w-11 place-items-center rounded-full text-white hover:bg-white/15 lg:hidden"
+            >
+              <Menu size={24} />
+            </button>
 
-        <form onSubmit={search} className="hidden md:flex flex-1 max-w-xl mx-auto">
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="পণ্য খুঁজুন… (যেমন: চিয়া সিড)"
-            className="flex-1 rounded-l-full border-2 border-r-0 border-gold-light bg-cream px-5 py-2.5 outline-none focus:border-gold"
-          />
-          <button className="rounded-r-full bg-gold px-5 font-semibold text-white hover:bg-gold-dark">খুঁজুন</button>
-        </form>
+            {/* Desktop: nav */}
+            <nav className="hidden flex-1 items-center gap-7 text-[16px] font-medium text-white lg:flex" aria-label="প্রধান মেনু">
+              {nav.slice(0, 2).map((n) => (
+                <Link
+                  key={n.href}
+                  href={n.href}
+                  className={`relative py-2 after:absolute after:inset-x-0 after:-bottom-0.5 after:h-0.5 after:origin-left after:rounded after:bg-white after:transition-transform after:duration-300 ${
+                    pathname === n.href ? "after:scale-x-100" : "after:scale-x-0 hover:after:scale-x-100"
+                  }`}
+                >
+                  {n.label}
+                </Link>
+              ))}
+              <div className="group relative">
+                <button className="flex items-center gap-1 py-2" aria-haspopup="true">
+                  ক্যাটাগরি <ChevronDown size={16} className="transition group-hover:rotate-180" />
+                </button>
+                <div className="invisible absolute left-0 top-full w-[560px] translate-y-2 pt-3 opacity-0 transition-all duration-200 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+                  <div className="grid grid-cols-3 gap-1 rounded-2xl bg-white p-3 text-ink shadow-lift ring-1 ring-black/5">
+                    {categories.map((c) => (
+                      <Link key={c.slug} href={`/category/${c.slug}`} className="flex items-center gap-3 rounded-xl p-2 hover:bg-gold-50">
+                        <Image src={categoryImage(c)} alt="" width={40} height={40} className="h-10 w-10 rounded-full object-cover" />
+                        <span className="text-[14px] font-medium leading-tight">{c.nameBn}</span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              </div>
+              {nav.slice(2).map((n) => (
+                <Link key={n.href} href={n.href} className="hidden py-2 xl:block hover:opacity-80">
+                  {n.label}
+                </Link>
+              ))}
+            </nav>
 
-        <nav className="ml-auto flex items-center gap-4 text-sm font-medium">
-          <Link href="/track-order" className="hidden lg:block hover:text-gold-dark">অর্ডার ট্র্যাক</Link>
-          <Link href="/cart" className="relative flex items-center gap-1 rounded-full bg-gold-50 px-4 py-2 text-leaf-dark hover:bg-gold-light">
-            🛒 <span className="hidden sm:inline">কার্ট</span>
-            {count > 0 && (
-              <span className="absolute -top-1.5 -right-1.5 grid h-5 min-w-5 place-items-center rounded-full bg-gold px-1 text-xs text-white">
-                {toBn(count)}
-              </span>
-            )}
-          </Link>
-        </nav>
-      </div>
-
-      <div className="border-t border-gold-light/60 hidden md:block">
-        <nav className="container-pz flex items-center gap-6 overflow-x-auto py-2.5 text-[15px] font-medium text-leaf-dark">
-          <Link href="/" className="hover:text-gold-dark">হোম</Link>
-          <Link href="/shop" className="hover:text-gold-dark">সব পণ্য</Link>
-          {categories.map((c) => (
-            <Link key={c.slug} href={`/category/${c.slug}`} className="whitespace-nowrap hover:text-gold-dark">
-              {c.nameBn}
+            {/* Logo */}
+            <Link
+              href="/"
+              aria-label="প্রকৃতি জোন হোম"
+              className="absolute left-1/2 -translate-x-1/2 rounded-2xl bg-white px-3 py-1 shadow-soft transition-transform hover:scale-[1.03]"
+            >
+              <Image
+                src="/brand/logo.png"
+                alt="প্রকৃতি জোন"
+                width={150}
+                height={100}
+                priority
+                className={`w-auto transition-all duration-300 ${scrolled ? "h-11" : "h-[56px]"}`}
+              />
             </Link>
-          ))}
-        </nav>
-      </div>
 
-      {open && (
-        <div className="md:hidden border-t border-gold-light bg-white">
-          <form onSubmit={search} className="container-pz flex py-3">
-            <input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="পণ্য খুঁজুন…"
-              className="flex-1 rounded-l-full border-2 border-r-0 border-gold-light px-4 py-2 outline-none"
-            />
-            <button className="rounded-r-full bg-gold px-4 text-white">খুঁজুন</button>
-          </form>
-          <nav className="container-pz grid grid-cols-2 gap-2 pb-4 text-leaf-dark">
-            <Link onClick={() => setOpen(false)} href="/shop" className="rounded-lg bg-gold-50 px-3 py-2">সব পণ্য</Link>
-            <Link onClick={() => setOpen(false)} href="/track-order" className="rounded-lg bg-gold-50 px-3 py-2">অর্ডার ট্র্যাক</Link>
+            {/* Right side */}
+            <div className="ml-auto flex flex-1 items-center justify-end gap-2.5">
+              <div className="hidden w-full max-w-[300px] lg:block">
+                <SearchBox />
+              </div>
+              <CartButton />
+            </div>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile menu drawer */}
+      <div className={`fixed inset-0 z-50 lg:hidden ${menuOpen ? "" : "pointer-events-none"}`} aria-hidden={!menuOpen}>
+        <div
+          onClick={() => setMenuOpen(false)}
+          className={`absolute inset-0 bg-ink/50 transition-opacity duration-300 ${menuOpen ? "opacity-100" : "opacity-0"}`}
+        />
+        <aside
+          className={`absolute inset-y-0 left-0 flex w-[86%] max-w-sm flex-col bg-white shadow-2xl transition-transform duration-300 ease-[var(--ease-out-soft)] ${
+            menuOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
+        >
+          <div className="flex items-center justify-between border-b border-line p-4">
+            <Image src="/brand/logo.png" alt="প্রকৃতি জোন" width={120} height={80} className="h-12 w-auto" />
+            <button onClick={() => setMenuOpen(false)} aria-label="মেনু বন্ধ করুন" className="grid h-10 w-10 place-items-center rounded-full hover:bg-sand">
+              <X size={22} />
+            </button>
+          </div>
+          <div className="bg-gold p-3">
+            <SearchBox onDone={() => setMenuOpen(false)} />
+          </div>
+          <nav className="flex-1 overflow-y-auto p-3">
+            {nav.map((n) => (
+              <Link key={n.href} href={n.href} onClick={() => setMenuOpen(false)} className="block rounded-xl px-3 py-3 font-semibold hover:bg-sand">
+                {n.label}
+              </Link>
+            ))}
+            <p className="mt-3 px-3 text-sm text-muted">ক্যাটাগরি</p>
             {categories.map((c) => (
-              <Link key={c.slug} onClick={() => setOpen(false)} href={`/category/${c.slug}`} className="rounded-lg bg-gold-50 px-3 py-2">
-                {c.icon} {c.nameBn}
+              <Link
+                key={c.slug}
+                href={`/category/${c.slug}`}
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center gap-3 rounded-xl px-3 py-2 hover:bg-sand"
+              >
+                <Image src={categoryImage(c)} alt="" width={36} height={36} className="h-9 w-9 rounded-full object-cover" />
+                {c.nameBn}
               </Link>
             ))}
           </nav>
-        </div>
-      )}
-    </header>
+          <a href={`tel:${site.hotline}`} className="m-4 btn btn-gold">
+            <Phone size={18} /> কল করুন {site.hotline}
+          </a>
+        </aside>
+      </div>
+    </>
   );
 }

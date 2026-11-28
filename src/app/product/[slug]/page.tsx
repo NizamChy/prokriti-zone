@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ProductCard, ProductThumb } from "@/components/product-card";
+import { Check, ChevronRight, Leaf, Truck, Wallet } from "lucide-react";
 import { BuyBox } from "@/components/buy-box";
-import { getCategory, getProduct, products, productsIn } from "@/lib/catalog";
+import { ProductCard } from "@/components/product-card";
+import { getCategory, getProduct, priceRange, productImage, products, productsIn } from "@/lib/catalog";
+import { site } from "@/lib/site";
 
 export function generateStaticParams() {
   return products.map((p) => ({ slug: p.slug }));
@@ -11,8 +14,19 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/product/[slug]">): Promise<Metadata> {
   const p = getProduct((await params).slug);
-  return p ? { title: `${p.nameBn} (${p.nameEn})`, description: p.short } : {};
+  if (!p) return {};
+  return {
+    title: `${p.nameBn} (${p.nameEn})`,
+    description: p.short,
+    openGraph: { images: [productImage(p.slug)] },
+  };
 }
+
+const promises = [
+  { Icon: Leaf, text: "১০০% প্রাকৃতিক" },
+  { Icon: Wallet, text: "ক্যাশ অন ডেলিভারি" },
+  { Icon: Truck, text: "সারাদেশে ডেলিভারি" },
+];
 
 export default async function ProductPage({ params }: PageProps<"/product/[slug]">) {
   const { slug } = await params;
@@ -20,48 +34,90 @@ export default async function ProductPage({ params }: PageProps<"/product/[slug]
   if (!product) notFound();
   const cat = getCategory(product.category);
   const related = productsIn(product.category).filter((p) => p.slug !== slug).slice(0, 4);
+  const { min, max } = priceRange(product);
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: `${product.nameBn} (${product.nameEn})`,
+    image: `${site.url}${productImage(product.slug)}`,
+    description: product.short,
+    offers: {
+      "@type": "AggregateOffer",
+      priceCurrency: "BDT",
+      lowPrice: min,
+      highPrice: max,
+      availability: "https://schema.org/InStock",
+    },
+  };
 
   return (
-    <div className="container-pz py-10">
-      <nav className="text-sm text-muted">
-        <Link href="/" className="hover:text-gold-dark">হোম</Link> /{" "}
-        <Link href={`/category/${cat?.slug}`} className="hover:text-gold-dark">{cat?.nameBn}</Link> / {product.nameBn}
+    <div className="container-pz py-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <nav aria-label="ব্রেডক্রাম্ব" className="flex flex-wrap items-center gap-1 text-sm text-muted">
+        <Link href="/" className="hover:text-gold-dark">হোম</Link>
+        <ChevronRight size={14} />
+        <Link href={`/category/${cat?.slug}`} className="hover:text-gold-dark">{cat?.nameBn}</Link>
+        <ChevronRight size={14} />
+        <span className="text-ink">{product.nameBn}</span>
       </nav>
 
-      <div className="mt-6 grid gap-10 md:grid-cols-2">
-        <ProductThumb product={product} size="lg" />
+      <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-14">
+        <div className="lg:sticky lg:top-28 lg:self-start">
+          <div className="group relative aspect-square overflow-hidden rounded-lg border border-line bg-sand">
+            <Image
+              src={productImage(product.slug)}
+              alt={product.nameBn}
+              fill
+              priority
+              sizes="(min-width: 1024px) 600px, 100vw"
+              className="object-cover transition-transform duration-700 ease-[var(--ease-out-soft)] group-hover:scale-105"
+            />
+          </div>
+        </div>
+
         <div>
-          <h1 className="text-3xl font-bold text-leaf-dark">{product.nameBn}</h1>
-          <p className="mt-1 font-display text-muted">{product.nameEn}</p>
-          <p className="mt-4 text-lg text-ink/85">{product.short}</p>
+          <h1 className="text-3xl font-bold leading-tight sm:text-4xl">{product.nameBn}</h1>
+          <p className="mt-2 font-en text-lg text-muted">{product.nameEn}</p>
+          <p className="mt-5 text-lg leading-relaxed text-ink/80">{product.short}</p>
+
           <BuyBox product={product} />
-          <ul className="mt-6 grid grid-cols-3 gap-2 text-center text-xs">
-            <li className="rounded-xl bg-gold-50 p-3">🌿<br />১০০% প্রাকৃতিক</li>
-            <li className="rounded-xl bg-gold-50 p-3">💵<br />ক্যাশ অন ডেলিভারি</li>
-            <li className="rounded-xl bg-gold-50 p-3">🚚<br />সারাদেশে ডেলিভারি</li>
+
+          <ul className="mt-6 grid grid-cols-3 gap-2">
+            {promises.map(({ Icon, text }) => (
+              <li key={text} className="flex flex-col items-center gap-2 rounded-lg border border-line p-3 text-center text-[13px] font-medium">
+                <Icon size={22} strokeWidth={1.8} className="text-gold-dark" />
+                {text}
+              </li>
+            ))}
           </ul>
+
+          <div className="mt-10 space-y-8">
+            <section>
+              <h2 className="text-xl font-bold">উপকারিতা</h2>
+              <ul className="mt-4 space-y-3">
+                {product.benefits.map((b) => (
+                  <li key={b} className="flex gap-3">
+                    <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-gold-50 text-gold-dark">
+                      <Check size={14} strokeWidth={3} />
+                    </span>
+                    {b}
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section>
+              <h2 className="text-xl font-bold">খাওয়ার ও ব্যবহারের নিয়ম</h2>
+              <p className="mt-3 leading-relaxed text-ink/80">{product.usage}</p>
+            </section>
+          </div>
         </div>
       </div>
 
-      <section className="mt-14 grid gap-6 md:grid-cols-2">
-        <div className="rounded-3xl bg-white p-7 shadow-sm">
-          <h2 className="text-xl font-bold text-leaf-dark">উপকারিতা</h2>
-          <ul className="mt-4 space-y-2">
-            {product.benefits.map((b) => (
-              <li key={b} className="flex gap-2"><span className="text-gold">✔</span>{b}</li>
-            ))}
-          </ul>
-        </div>
-        <div className="rounded-3xl bg-white p-7 shadow-sm">
-          <h2 className="text-xl font-bold text-leaf-dark">খাওয়ার / ব্যবহারের নিয়ম</h2>
-          <p className="mt-4 leading-relaxed text-ink/85">{product.usage}</p>
-        </div>
-      </section>
-
       {related.length > 0 && (
-        <section className="mt-14">
-          <h2 className="section-title mb-6">আরও দেখুন</h2>
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        <section className="mt-20" aria-labelledby="related-title">
+          <h2 id="related-title" className="section-title">একই ধরনের আরও পণ্য</h2>
+          <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {related.map((p) => <ProductCard key={p.slug} product={p} />)}
           </div>
         </section>

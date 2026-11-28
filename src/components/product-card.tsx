@@ -1,54 +1,51 @@
+import Image from "next/image";
 import Link from "next/link";
-import { discountPercent, effectivePrice, getCategory, taka, toBn, type Product } from "@/lib/catalog";
+import { bestDiscount, priceRange, productImage, taka, toBn, type Product } from "@/lib/catalog";
 import { QuickAdd } from "./quick-add";
 
-export function ProductThumb({ product, size = "md" }: { product: Product; size?: "md" | "lg" }) {
-  const cat = getCategory(product.category);
-  return (
-    <div
-      className={`relative grid place-items-center overflow-hidden bg-gradient-to-br from-gold-50 via-white to-gold-light/70 ${
-        size === "lg" ? "aspect-square rounded-3xl" : "aspect-square"
-      }`}
-    >
-      <span className={size === "lg" ? "text-[9rem]" : "text-6xl"} aria-hidden>
-        {cat?.icon}
-      </span>
-      <span className="absolute bottom-3 left-3 right-3 truncate text-center text-xs font-semibold text-leaf-dark/70">
-        {product.nameEn}
-      </span>
-    </div>
-  );
-}
+export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
+  const { min, max } = priceRange(product);
+  const off = bestDiscount(product);
+  const href = `/product/${product.slug}`;
 
-export function ProductCard({ product }: { product: Product }) {
-  const first = product.variants[0];
-  const off = discountPercent(first);
   return (
-    <div className="group flex flex-col overflow-hidden rounded-2xl border border-gold-light/70 bg-white transition hover:-translate-y-1 hover:shadow-lg">
-      <Link href={`/product/${product.slug}`} className="relative block">
-        <ProductThumb product={product} />
+    <article className="group relative flex flex-col rounded-lg border border-line bg-white p-3 transition-[border-color,box-shadow] duration-300 hover:border-gold-light hover:shadow-soft sm:p-4">
+      <Link href={href} className="relative block overflow-hidden rounded-md bg-sand" aria-label={product.nameBn}>
+        <Image
+          src={productImage(product.slug)}
+          alt={product.nameBn}
+          width={480}
+          height={480}
+          priority={priority}
+          sizes="(min-width: 1024px) 280px, (min-width: 640px) 33vw, 50vw"
+          className="aspect-square w-full object-cover transition-transform duration-700 ease-[var(--ease-out-soft)] group-hover:scale-[1.06]"
+        />
         {off > 0 && (
-          <span className="absolute left-3 top-3 rounded-full bg-gold px-2.5 py-1 text-xs font-bold text-white">
-            -{toBn(off)}%
+          <span className="absolute left-2 top-2 rounded-md bg-gold px-2 py-0.5 text-[12px] font-bold text-white">
+            {toBn(off)}% ছাড়
           </span>
         )}
         {product.isNew && (
-          <span className="absolute right-3 top-3 rounded-full bg-leaf px-2.5 py-1 text-xs font-bold text-white">নতুন</span>
+          <span className="absolute right-2 top-2 rounded-md bg-forest px-2 py-0.5 text-[12px] font-bold text-white">নতুন</span>
         )}
       </Link>
-      <div className="flex flex-1 flex-col p-4">
-        <Link href={`/product/${product.slug}`} className="font-semibold text-ink hover:text-leaf">
+
+      <div className="flex flex-1 flex-col pt-4 text-center">
+        <p className="font-en text-[19px] font-bold text-ink sm:text-[21px]">
+          {min === max ? taka(min) : `${taka(min)} – ${taka(max)}`}
+        </p>
+        <hr className="mx-auto my-3 w-full border-line" />
+        <Link href={href} className="line-clamp-1 text-[15px] font-medium text-ink/75 hover:text-forest sm:text-base">
           {product.nameBn}
         </Link>
-        <p className="mt-0.5 text-xs text-muted">{first.label} থেকে শুরু</p>
-        <div className="mt-2 flex items-baseline gap-2">
-          <span className="text-lg font-bold text-gold-dark">{taka(effectivePrice(first))}</span>
-          {first.salePrice && <span className="text-sm text-muted line-through">{taka(first.price)}</span>}
-        </div>
-        <div className="mt-auto pt-3">
-          <QuickAdd slug={product.slug} label={first.label} />
+        <p className="mt-1 text-[13px] text-muted">{product.variants.map((v) => v.label).join(" / ")}</p>
+        <div className="mt-auto space-y-2 pt-4">
+          <QuickAdd slug={product.slug} label={product.variants[0].label} />
+          <Link href={href} className="block text-[15px] font-bold text-gold-dark hover:underline">
+            বিস্তারিত দেখুন
+          </Link>
         </div>
       </div>
-    </div>
+    </article>
   );
 }

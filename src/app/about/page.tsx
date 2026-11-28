@@ -17,7 +17,7 @@ export default function AboutPage() {
           ব্যবহার করি না।
         </p>
       </div>
-      <Link href="/shop" className="btn-gold mt-8">আমাদের পণ্য দেখুন</Link>
+      <Link href="/shop" className="btn btn-gold mt-8">আমাদের পণ্য দেখুন</Link>
     </div>
   );
 }

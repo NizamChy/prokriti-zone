@@ -5,8 +5,9 @@ Bangla-first organic food e-commerce site: seeds, superfood powders, spices, lea
 ## Stack
 
 - Next.js 16 (App Router, Cache Components) + TypeScript
-- Tailwind CSS v4, golden + leaf-green theme (`src/app/globals.css`)
-- Fonts: Hind Siliguri (Bangla) + Poppins (Latin)
+- Tailwind CSS v4, golden + forest-green theme (`src/app/globals.css`), layout from the Fruit Burst Figma file
+- Icons: lucide-react (UI) and react-icons (brand logos)
+- Fonts: Hind Siliguri (Bangla) + Lato (Latin and numbers)
 - Planned: Supabase (orders, products, admin auth), Telegram order alerts, Netlify/Cloudflare hosting
 
 ## Run locally
@@ -33,9 +34,7 @@ Copy `.env.example` to `.env.local` and fill in the Telegram values to get order
 
 - [ ] Real hotline / WhatsApp / Facebook in `src/lib/site.ts`
 - [ ] Transparent / SVG logo in `public/brand/`
-- [ ] Real product photos (cards currently show category icons)
+- [ ] Own product photos (current ones are free-licence Pexels / Pixabay / Wikimedia photos, credited at /credits; 17 show the raw ingredient instead of the powder or tea)
 - [ ] Confirm placeholder prices (products not sold by Falaq Food)
-- [ ] Replace the sample reviews on the home page with real ones
 - [ ] Supabase: persist orders, admin panel at `/admin`, order tracking
-- [ ] Apply the Figma layout once the Figma file is connected
 - [ ] Buy `prokritizone.com` and deploy

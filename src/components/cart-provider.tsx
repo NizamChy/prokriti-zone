@@ -13,6 +13,10 @@ type CartContextValue = {
   count: number;
   subtotal: number;
   ready: boolean;
+  drawerOpen: boolean;
+  setDrawerOpen: (open: boolean) => void;
+  /** increments on every add, used to replay the cart badge animation */
+  bumpKey: number;
   add: (slug: string, label: string, qty?: number) => void;
   setQty: (slug: string, label: string, qty: number) => void;
   remove: (slug: string, label: string) => void;
@@ -25,6 +29,8 @@ const STORAGE_KEY = "pz-cart-v1";
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [ready, setReady] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [bumpKey, setBumpKey] = useState(0);
 
   useEffect(() => {
     try {
@@ -52,6 +58,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       if (found) return prev.map((i) => (i === found ? { ...i, qty: i.qty + qty } : i));
       return [...prev, { slug, label, qty }];
     });
+    setBumpKey((k) => k + 1);
   }, []);
 
   const setQty = useCallback((slug: string, label: string, qty: number) => {
@@ -82,12 +89,15 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       count: lines.reduce((n, l) => n + l.qty, 0),
       subtotal: lines.reduce((n, l) => n + l.lineTotal, 0),
       ready,
+      drawerOpen,
+      setDrawerOpen,
+      bumpKey,
       add,
       setQty,
       remove,
       clear,
     };
-  }, [items, ready, add, setQty, remove, clear]);
+  }, [items, ready, drawerOpen, bumpKey, add, setQty, remove, clear]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

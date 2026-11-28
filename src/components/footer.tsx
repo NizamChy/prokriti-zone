@@ -1,57 +1,78 @@
 import Image from "next/image";
 import Link from "next/link";
-import { categories } from "@/lib/catalog";
+import { Mail, MapPin, Phone } from "lucide-react";
+import { FaFacebookF, FaInstagram, FaWhatsapp, FaYoutube } from "react-icons/fa6";
 import { site } from "@/lib/site";
+
+const links = [
+  { href: "/", label: "হোম" },
+  { href: "/about", label: "আমাদের সম্পর্কে" },
+  { href: "/shop", label: "সব পণ্য" },
+  { href: "/track-order", label: "অর্ডার ট্র্যাক" },
+  { href: "/contact", label: "যোগাযোগ" },
+];
+
+const policies = [
+  { href: "/policy/shipping", label: "ডেলিভারি নীতি" },
+  { href: "/policy/return", label: "রিটার্ন ও রিফান্ড" },
+  { href: "/policy/privacy", label: "প্রাইভেসি পলিসি" },
+  { href: "/policy/terms", label: "শর্তাবলী" },
+  { href: "/credits", label: "ছবির কৃতজ্ঞতা" },
+];
+
+const socials = [
+  { href: site.facebook, label: "Facebook", Icon: FaFacebookF },
+  { href: `https://wa.me/${site.whatsapp}`, label: "WhatsApp", Icon: FaWhatsapp },
+  { href: "https://youtube.com/", label: "YouTube", Icon: FaYoutube },
+  { href: "https://instagram.com/", label: "Instagram", Icon: FaInstagram },
+];
 
 export function Footer() {
   return (
-    <footer className="mt-20 bg-leaf-dark text-white/85">
-      <div className="container-pz grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
-        <div>
-          <div className="inline-block rounded-2xl bg-white p-3">
-            <Image src="/brand/logo.png" alt="প্রকৃতি জোন" width={140} height={93} className="h-16 w-auto" />
-          </div>
-          <p className="mt-4 text-sm leading-relaxed">
-            {site.tagline}। ভেজালমুক্ত সিড, পাউডার, বাদাম ও হারবাল চা, সরাসরি আপনার ঘরে।
-          </p>
+    <footer className="mt-24 bg-[#141a15] text-white/80">
+      <div className="container-pz flex flex-col items-center py-16 text-center">
+        <Link href="/" className="rounded-2xl bg-white px-4 py-2">
+          <Image src="/brand/logo.png" alt="প্রকৃতি জোন" width={180} height={120} className="h-16 w-auto" />
+        </Link>
+        <p className="mt-5 max-w-md text-white/65">{site.tagline}। ভেজালমুক্ত সিড, পাউডার, বাদাম ও হারবাল চা।</p>
+
+        <nav className="mt-8 flex flex-wrap justify-center gap-x-8 gap-y-3 text-[15px] font-medium text-white" aria-label="ফুটার মেনু">
+          {links.map((l) => (
+            <Link key={l.href} href={l.href} className="hover:text-gold-light">{l.label}</Link>
+          ))}
+        </nav>
+
+        <div className="mt-8 flex gap-3">
+          {socials.map(({ href, label, Icon }) => (
+            <a
+              key={label}
+              href={href}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={label}
+              className="grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white transition hover:-translate-y-0.5 hover:bg-gold"
+            >
+              <Icon size={18} />
+            </a>
+          ))}
         </div>
 
-        <div>
-          <h3 className="mb-4 font-semibold text-gold">ক্যাটাগরি</h3>
-          <ul className="space-y-2 text-sm">
-            {categories.slice(0, 6).map((c) => (
-              <li key={c.slug}>
-                <Link href={`/category/${c.slug}`} className="hover:text-gold">{c.nameBn}</Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div>
-          <h3 className="mb-4 font-semibold text-gold">সহায়তা</h3>
-          <ul className="space-y-2 text-sm">
-            <li><Link href="/about" className="hover:text-gold">আমাদের সম্পর্কে</Link></li>
-            <li><Link href="/contact" className="hover:text-gold">যোগাযোগ</Link></li>
-            <li><Link href="/track-order" className="hover:text-gold">অর্ডার ট্র্যাক</Link></li>
-            <li><Link href="/policy/shipping" className="hover:text-gold">ডেলিভারি নীতি</Link></li>
-            <li><Link href="/policy/return" className="hover:text-gold">রিটার্ন ও রিফান্ড</Link></li>
-            <li><Link href="/policy/privacy" className="hover:text-gold">প্রাইভেসি পলিসি</Link></li>
-            <li><Link href="/policy/terms" className="hover:text-gold">শর্তাবলী</Link></li>
-          </ul>
-        </div>
-
-        <div>
-          <h3 className="mb-4 font-semibold text-gold">যোগাযোগ</h3>
-          <ul className="space-y-2 text-sm">
-            <li>📞 <a href={`tel:${site.hotline}`}>{site.hotline}</a></li>
-            <li>✉️ <a href={`mailto:${site.email}`}>{site.email}</a></li>
-            <li>📍 {site.address}</li>
-            <li><a href={site.facebook} target="_blank" rel="noreferrer" className="hover:text-gold">Facebook পেজ</a></li>
-          </ul>
+        <div className="mt-10 flex flex-wrap justify-center gap-x-8 gap-y-2 text-sm text-white/70">
+          <a href={`tel:${site.hotline}`} className="flex items-center gap-2 hover:text-white"><Phone size={15} /> <span className="font-en">{site.hotline}</span></a>
+          <a href={`mailto:${site.email}`} className="flex items-center gap-2 hover:text-white"><Mail size={15} /> <span className="font-en">{site.email}</span></a>
+          <span className="flex items-center gap-2"><MapPin size={15} /> {site.address}</span>
         </div>
       </div>
-      <div className="border-t border-white/10 py-5 text-center text-xs text-white/60">
-        © ২০২৬ {site.nameEn}. সর্বস্বত্ব সংরক্ষিত।
+
+      <div className="border-t border-white/10">
+        <div className="container-pz flex flex-col items-center justify-between gap-3 py-5 pb-24 text-[13px] text-white/50 sm:flex-row sm:pb-5 sm:pr-24">
+          <p>© ২০২৬ প্রকৃতি জোন। সর্বস্বত্ব সংরক্ষিত।</p>
+          <nav className="flex flex-wrap justify-center gap-x-5 gap-y-1" aria-label="নীতিমালা">
+            {policies.map((p) => (
+              <Link key={p.href} href={p.href} className="hover:text-white">{p.label}</Link>
+            ))}
+          </nav>
+        </div>
       </div>
     </footer>
   );

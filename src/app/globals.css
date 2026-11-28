@@ -1,71 +1,164 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-gold: #c9a227;
-  --color-gold-dark: #a8841a;
-  --color-gold-light: #f6e7b8;
-  --color-gold-50: #fdf8e8;
-  --color-leaf: #1e6b2e;
-  --color-leaf-dark: #134a1f;
-  --color-leaf-light: #3e9b3a;
-  --color-cream: #fffbf0;
-  --color-ink: #2b2b2b;
-  --color-muted: #6b6455;
+  --color-gold: #c8961e;
+  --color-gold-dark: #a37712;
+  --color-gold-light: #ecd9a6;
+  --color-gold-50: #fbf6e8;
+  --color-sand: #f8f3e7;
+  --color-forest: #173f26;
+  --color-forest-light: #2f6b3d;
+  --color-ink: #1c1b18;
+  --color-muted: #6e6a60;
+  --color-line: #e8e2d4;
   --font-sans: var(--font-bn), var(--font-en), system-ui, sans-serif;
-  --font-display: var(--font-en), var(--font-bn), system-ui, sans-serif;
+  --font-en: var(--font-lato), system-ui, sans-serif;
+  --shadow-soft: 0 8px 60px 0 rgba(28, 27, 24, 0.06);
+  --shadow-lift: 0 18px 40px -18px rgba(28, 27, 24, 0.28);
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html {
   scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background: var(--color-cream);
+  background: #fff;
   color: var(--color-ink);
+  text-rendering: optimizeLegibility;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+::selection {
+  background: var(--color-gold-light);
 }
 
 .container-pz {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1240px;
   margin-inline: auto;
   padding-inline: 16px;
 }
+@media (min-width: 768px) {
+  .container-pz {
+    padding-inline: 24px;
+  }
+}
 
-.btn-gold {
+/* Buttons: one primary (gold) and one secondary (outline) */
+.btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: 9999px;
+  border-radius: 8px;
+  font-weight: 700;
+  padding: 0.85rem 1.6rem;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    transform 0.2s var(--ease-out-soft),
+    box-shadow 0.2s;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn-gold {
   background: var(--color-gold);
   color: #fff;
-  font-weight: 600;
-  padding: 0.7rem 1.4rem;
-  transition: background 0.2s;
+  box-shadow: 0 10px 24px -12px rgba(200, 150, 30, 0.8);
 }
 .btn-gold:hover {
   background: var(--color-gold-dark);
 }
-
 .btn-outline {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  border-radius: 9999px;
-  border: 2px solid var(--color-leaf);
-  color: var(--color-leaf);
-  font-weight: 600;
-  padding: 0.6rem 1.3rem;
-  transition: all 0.2s;
+  border: 1.5px solid var(--color-forest);
+  color: var(--color-forest);
 }
 .btn-outline:hover {
-  background: var(--color-leaf);
+  background: var(--color-forest);
   color: #fff;
 }
 
 .section-title {
-  font-size: 1.75rem;
+  font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem);
+  line-height: 1.2;
   font-weight: 700;
-  color: var(--color-leaf-dark);
+  color: var(--color-ink);
+}
+
+/* Motion ---------------------------------------------------------------- */
+
+@keyframes kenburns {
+  from {
+    transform: scale(1.12);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes bump {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.35);
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-kenburns {
+  animation: kenburns 7s var(--ease-out-soft) both;
+}
+.animate-rise {
+  animation: rise 0.8s var(--ease-out-soft) both;
+}
+.animate-bump {
+  animation: bump 0.45s var(--ease-out-soft);
+}
+.animate-fade {
+  animation: fade 0.3s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Hide scrollbars on horizontal strips while keeping them scrollable */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
