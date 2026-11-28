@@ -1,40 +1,78 @@
 # Prokriti Zone (প্রকৃতি জোন)
 
-Bangla-first organic food e-commerce site: seeds, superfood powders, spices, leafy powders, nuts, herbal teas and traditional snacks. Cash on Delivery across Bangladesh.
+Bangla-first organic food shop: seeds, superfood powders, spices, leafy powders, nuts, herbal teas and traditional snacks, with Cash on Delivery across Bangladesh.
+
+**Live site:** https://prokriti-zone.netlify.app
+
+| Page | Link |
+| --- | --- |
+| Shop | https://prokriti-zone.netlify.app/shop |
+| Order tracking | https://prokriti-zone.netlify.app/track-order |
+| Admin panel | https://prokriti-zone.netlify.app/admin |
+| Photo credits | https://prokriti-zone.netlify.app/credits |
+
+Hosting: [Netlify](https://app.netlify.com/projects/prokriti-zone) · Database: [Supabase](https://supabase.com/dashboard/project/nhfoadsezmmdvhztxbjf)
+
+## Features
+
+- **Storefront:** 9 categories, 50 products with weight variants and sale prices, search, a hero slider, daily deals with a countdown, and the product page with benefits and usage.
+- **Cart and checkout:** a slide-in cart and Cash on Delivery checkout with three delivery zones (inside Dhaka ৳60, sub Dhaka ৳70, outside Dhaka ৳100). The server re-prices every order.
+- **Orders:** orders are saved to Supabase and get a number like `PZ2611291234`. Customers track them with the order number plus their phone.
+- **Admin (`/admin`):** login is restricted to an email allowlist.
+  - Orders: list with status tabs, search and paging, plus an order detail page with status and note updates.
+  - Products: add and edit products, prices and photos, and switch visibility and stock on or off. Changes show on the site immediately.
+- **Security:** row-level security is on with no public access. All database work runs on the server with the secret key.
 
 ## Stack
 
-- Next.js 16 (App Router, Cache Components) + TypeScript
-- Tailwind CSS v4, golden + forest-green theme (`src/app/globals.css`), layout from the Fruit Burst Figma file
-- Icons: lucide-react (UI) and react-icons (brand logos)
-- Fonts: Hind Siliguri (Bangla) + Lato (Latin and numbers)
-- Planned: Supabase (orders, products, admin auth), Telegram order alerts, Netlify/Cloudflare hosting
+- Next.js 16 (App Router, Cache Components, server actions) + TypeScript
+- Tailwind CSS v4 with a golden and forest-green theme (`src/app/globals.css`), layout based on the Fruit Burst Figma file
+- Supabase: Postgres, Auth and Storage (`supabase/migrations`)
+- Icons from lucide-react, brand logos from react-icons; fonts Hind Siliguri (Bangla) and Lato
 
 ## Run locally
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
-npm run build      # production build
+cp .env.example .env.local   # fill in the Supabase keys and ADMIN_EMAILS
+npm run dev                  # http://localhost:3000
+npm run build                # production build
 ```
 
-Copy `.env.example` to `.env.local` and fill in the Telegram values to get order alerts. Without them, orders are only logged to the server console.
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase project and public key |
+| `SUPABASE_SECRET_KEY` | Server-only key for orders and products |
+| `ADMIN_EMAILS` | Comma-separated emails allowed into `/admin` |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Optional new-order alerts |
+
+Without the Supabase keys the shop still runs from the seed catalog, but orders are not saved.
+
+Database changes live in `supabase/migrations`. Apply them with `npx supabase@latest db push --remote`.
+
+## Deploy
+
+Netlify builds and deploys every push to `master` (settings in `netlify.toml`). Don't deploy with `netlify deploy --build` from Windows: the Next.js plugin's middleware bundling fails there, so push to GitHub instead.
 
 ## Structure
 
 | Path | What |
 | --- | --- |
-| `src/lib/catalog.ts` | Categories, 50 products, weight variants, prices (seed data until Supabase) |
-| `src/lib/site.ts` | Hotline, WhatsApp, delivery zones (Inside Dhaka ৳60, Sub Dhaka ৳70, Outside ৳100) |
-| `src/components/cart-provider.tsx` | Cart state, saved in localStorage |
-| `src/app/checkout/actions.ts` | Server action: validates, re-prices on the server, notifies Telegram |
-| `src/app/*` | Home, shop + search, category, product, cart, checkout, order success, track order, about, contact, policies |
+| `src/app/(shop)/` | Storefront pages (home, shop, category, product, cart, checkout, track order, policies) |
+| `src/app/admin/` | Admin login, orders and products |
+| `src/lib/products.ts` | Cached product loader (`"use cache"`, invalidated from admin) |
+| `src/lib/catalog.ts` | Categories, types, helpers and the seed catalog |
+| `src/lib/site.ts` | Hotline, WhatsApp, delivery zones |
+| `src/proxy.ts` | Keeps the admin session fresh on `/admin` routes |
+| `supabase/migrations/` | Tables, RPC, storage bucket and product seed |
 
-## Before launch (TODO)
+## Before launch
 
+- [ ] Real admin email (replace the demo admin)
 - [ ] Real hotline / WhatsApp / Facebook in `src/lib/site.ts`
-- [ ] Transparent / SVG logo in `public/brand/`
-- [ ] Own product photos (current ones are free-licence Pexels / Pixabay / Wikimedia photos, credited at /credits; 17 show the raw ingredient instead of the powder or tea)
-- [ ] Confirm placeholder prices (products not sold by Falaq Food)
-- [ ] Supabase: persist orders, admin panel at `/admin`, order tracking
-- [ ] Buy `prokritizone.com` and deploy
+- [ ] Transparent or SVG logo in `public/brand/`
+- [ ] Own product photos (current ones are free-licence photos credited at `/credits`)
+- [ ] Confirm placeholder prices
+- [ ] Telegram order alerts
+- [ ] Buy `prokritizone.com` and connect it on Netlify
+- [ ] Later: bKash / SSLCommerz, courier API
