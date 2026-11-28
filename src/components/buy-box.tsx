@@ -9,7 +9,7 @@ import { useCart } from "./cart-provider";
 import { flyToCart } from "./fly-to-cart";
 
 export function BuyBox({ product }: { product: Product }) {
-  const { add, setDrawerOpen } = useCart();
+  const { add } = useCart();
   const router = useRouter();
   const [label, setLabel] = useState(product.variants[0].label);
   const [qty, setQty] = useState(1);
@@ -26,7 +26,6 @@ export function BuyBox({ product }: { product: Product }) {
         onClick={async () => {
           await flyToCart(document.querySelector("[data-product-image]"));
           add(product.slug, variant.label, qty);
-          setTimeout(() => setDrawerOpen(true), 250);
         }}
         className="btn btn-outline flex-1"
       >

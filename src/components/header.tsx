@@ -51,9 +51,11 @@ function CartButton() {
       onClick={() => setDrawerOpen(true)}
       data-cart-target
       aria-label={`কার্ট, ${toBn(count)}টি পণ্য`}
-      className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-forest ring-1 ring-black/5 transition hover:scale-105"
+      className="relative grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-forest ring-1 ring-black/5 transition hover:scale-105 lg:hidden"
     >
-      <ShoppingBag size={20} strokeWidth={2} />
+      <span key={`i${bumpKey}`} data-cart-icon className={`grid place-items-center ${bumpKey ? "animate-cart-pop" : ""}`}>
+        <ShoppingBag size={20} strokeWidth={2} />
+      </span>
       {count > 0 && (
         <span
           key={bumpKey}

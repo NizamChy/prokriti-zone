@@ -5,9 +5,12 @@
  */
 export function flyToCart(source: Element | null | undefined): Promise<void> {
   const img = source instanceof HTMLImageElement ? source : source?.querySelector("img");
-  const target = [...document.querySelectorAll<HTMLElement>("[data-cart-target]")].find(
-    (el) => el.offsetParent !== null || getComputedStyle(el).position === "fixed",
+  // Prefer the floating cart (desktop); fall back to the header button (mobile).
+  const visible = [...document.querySelectorAll<HTMLElement>("[data-cart-target]")].filter(
+    (el) => el.getClientRects().length > 0,
   );
+  const cart = visible.find((el) => el.dataset.cartTarget === "float") ?? visible[0];
+  const target = cart?.querySelector<HTMLElement>("[data-cart-icon]") ?? cart;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!img || !target || reduce || typeof img.animate !== "function") return Promise.resolve();
 
@@ -24,7 +27,11 @@ export function flyToCart(source: Element | null | undefined): Promise<void> {
   const endScale = Math.max(to.width / size, 0.08) * 0.6;
   // Lift the midpoint above both ends so the path arcs instead of sliding.
   const midX = startX + (endX - startX) * 0.55;
-  const midY = Math.min(startY, endY) - Math.min(160, Math.abs(endX - startX) * 0.35 + 60);
+  // ...but keep the (55%-scaled, centre-origin) ghost on screen at the top of the arc.
+  const midY = Math.max(
+    12 - (size * 0.45) / 2,
+    Math.min(startY, endY) - Math.min(160, Math.abs(endX - startX) * 0.35 + 60),
+  );
 
   const ghost = document.createElement("img");
   ghost.src = img.currentSrc || img.src;
@@ -59,11 +66,9 @@ export function flyToCart(source: Element | null | undefined): Promise<void> {
     const done = () => {
       if (landed) return;
       landed = true;
-      ghost.remove();
-      target.animate(
-        [{ transform: "scale(1)" }, { transform: "scale(1.18)" }, { transform: "scale(.94)" }, { transform: "scale(1)" }],
-        { duration: 420, easing: "cubic-bezier(.22,1,.36,1)" },
-      );
+      // Fade the ghost out over the icon; the icon's own hop (bumpKey) takes over.
+      ghost.animate([{ opacity: 0.35 }, { opacity: 0 }], { duration: 140, fill: "forwards" });
+      setTimeout(() => ghost.remove(), 160);
       resolve();
     };
     animation.finished.then(done, done);
