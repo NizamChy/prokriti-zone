@@ -52,7 +52,7 @@ function Reason({ Icon, title, text, align }: { Icon: LucideIcon; title: string;
       </span>
       <div>
         <h3 className="text-lg font-bold">{title}</h3>
-        <span className={`mt-2 block h-0.5 w-12 bg-gold ${align === "right" ? "lg:ml-auto" : ""}`} />
+        <span className={`mt-2 block h-0.5 w-12 bg-gold-gradient ${align === "right" ? "lg:ml-auto" : ""}`} />
         <p className="mt-3 text-[15px] leading-relaxed text-muted">{text}</p>
       </div>
     </div>
@@ -118,7 +118,7 @@ export default async function Home() {
                 <li key={title} className="flex flex-col items-center">
                   <span className="relative grid h-20 w-20 place-items-center rounded-full bg-white/10 ring-1 ring-white/25 backdrop-blur">
                     <Icon size={32} strokeWidth={1.6} className="text-gold-light" />
-                    <span className="absolute -right-1 -top-1 grid h-7 w-7 place-items-center rounded-full bg-gold font-en text-sm font-bold">
+                    <span className="absolute -right-1 -top-1 grid h-7 w-7 place-items-center rounded-full bg-gold-gradient font-en text-sm font-bold">
                       {i + 1}
                     </span>
                   </span>

@@ -21,7 +21,7 @@ function Toggle({ slug, field, on, label }: { slug: string; field: "active" | "i
         aria-checked={on}
         aria-label={label}
         title={label}
-        className={`relative h-6 w-11 rounded-full transition-colors ${on ? "bg-gold" : "bg-zinc-300"}`}
+        className={`relative h-6 w-11 rounded-full transition-colors ${on ? "bg-gold-gradient" : "bg-zinc-300"}`}
       >
         <span className={`absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition-transform ${on ? "translate-x-5" : ""}`} />
       </button>

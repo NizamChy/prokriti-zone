@@ -22,7 +22,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
           className="aspect-square w-full object-cover transition-transform duration-700 ease-[var(--ease-out-soft)] group-hover:scale-[1.06]"
         />
         {off > 0 && (
-          <span className="absolute left-2 top-2 rounded-md bg-gold px-2 py-0.5 text-[12px] font-bold text-white">
+          <span className="absolute left-2 top-2 rounded-md bg-gold-gradient px-2 py-0.5 text-[12px] font-bold text-white">
             {toBn(off)}% ছাড়
           </span>
         )}

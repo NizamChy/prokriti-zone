@@ -18,7 +18,7 @@ export function QuickAdd({ slug, label, disabled = false }: { slug: string; labe
         add(slug, label);
         setTimeout(() => setAdded(false), 1200);
       }}
-      className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-gold text-[15px] font-semibold text-gold-dark transition hover:bg-gold hover:text-white active:scale-[0.97] disabled:pointer-events-none disabled:border-line disabled:text-muted"
+      className="flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-gold text-[15px] font-semibold text-gold-dark transition hover:bg-gold-gradient hover:text-white active:scale-[0.97] disabled:pointer-events-none disabled:border-line disabled:text-muted"
     >
       {disabled ? (
         <>

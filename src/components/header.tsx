@@ -101,7 +101,7 @@ export function Header() {
       <header className="sticky top-0 z-40 pt-3 pb-2 transition-[padding] duration-300" data-scrolled={scrolled}>
         <div className="container-pz">
           <div
-            className={`relative flex items-center gap-3 rounded-[28px] bg-gold px-3 transition-all duration-300 md:rounded-full md:px-6 ${
+            className={`relative flex items-center gap-3 rounded-[28px] bg-gold-gradient px-3 transition-all duration-300 md:rounded-full md:px-6 ${
               scrolled ? "h-[64px] shadow-lift" : "h-[76px]"
             }`}
           >
@@ -193,7 +193,7 @@ export function Header() {
               <X size={22} />
             </button>
           </div>
-          <div className="bg-gold p-3">
+          <div className="bg-gold-gradient p-3">
             <SearchBox onDone={() => setMenuOpen(false)} />
           </div>
           <nav className="flex-1 overflow-y-auto p-3">

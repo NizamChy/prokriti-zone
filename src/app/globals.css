@@ -18,6 +18,16 @@
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Gold gradient: used everywhere a solid gold fill used to be */
+:root {
+  --gradient-gold: linear-gradient(120deg, #e6c262 0%, #c8961e 50%, #a37712 100%);
+  --gradient-gold-hover: linear-gradient(120deg, #d4aa3c 0%, #b3851a 50%, #8a640e 100%);
+}
+@utility bg-gold-gradient {
+  background-color: var(--color-gold);
+  background-image: var(--gradient-gold);
+}
+
 html {
   scroll-behavior: smooth;
   -webkit-tap-highlight-color: transparent;
@@ -70,12 +80,13 @@ body {
   transform: scale(0.97);
 }
 .btn-gold {
-  background: var(--color-gold);
+  background-color: var(--color-gold);
+  background-image: var(--gradient-gold);
   color: #fff;
   box-shadow: 0 10px 24px -12px rgba(200, 150, 30, 0.8);
 }
 .btn-gold:hover {
-  background: var(--color-gold-dark);
+  background-image: var(--gradient-gold-hover);
 }
 .btn-outline {
   border: 1.5px solid var(--color-forest);

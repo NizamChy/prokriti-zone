@@ -66,12 +66,12 @@ export function TrackForm() {
                     {i > 0 && (
                       <span
                         aria-hidden
-                        className={`absolute top-5 right-1/2 h-0.5 w-full -translate-y-1/2 ${i <= reached ? "bg-gold" : "bg-line"}`}
+                        className={`absolute top-5 right-1/2 h-0.5 w-full -translate-y-1/2 ${i <= reached ? "bg-gold-gradient" : "bg-line"}`}
                       />
                     )}
                     <span
                       className={`relative z-10 grid size-10 place-items-center rounded-full border-2 transition-colors ${
-                        done ? "border-gold bg-gold text-white" : "border-line bg-white text-muted"
+                        done ? "border-gold bg-gold-gradient text-white" : "border-line bg-white text-muted"
                       }`}
                     >
                       <Icon className="size-5" />

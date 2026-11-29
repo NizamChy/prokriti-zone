@@ -52,7 +52,7 @@ export function BuyBox({ product }: { product: Product }) {
         {variant.salePrice && (
           <>
             <span className="font-en text-xl text-muted line-through">{taka(variant.price * qty)}</span>
-            <span className="rounded-md bg-gold px-2 py-0.5 text-sm font-bold text-white">{toBn(off)}% ছাড়</span>
+            <span className="rounded-md bg-gold-gradient px-2 py-0.5 text-sm font-bold text-white">{toBn(off)}% ছাড়</span>
           </>
         )}
       </div>

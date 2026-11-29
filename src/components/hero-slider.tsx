@@ -90,14 +90,14 @@ export function HeroSlider() {
       <button
         onClick={() => go(-1)}
         aria-label="আগের স্লাইড"
-        className="absolute left-4 top-1/2 hidden h-14 w-14 -translate-y-1/2 place-items-center rounded-full bg-black/35 text-white ring-1 ring-white/30 backdrop-blur transition hover:bg-gold sm:grid lg:left-[60px]"
+        className="absolute left-4 top-1/2 hidden h-14 w-14 -translate-y-1/2 place-items-center rounded-full bg-black/35 text-white ring-1 ring-white/30 backdrop-blur transition hover:bg-gold-gradient sm:grid lg:left-[60px]"
       >
         <ChevronLeft size={26} />
       </button>
       <button
         onClick={() => go(1)}
         aria-label="পরের স্লাইড"
-        className="absolute right-4 top-1/2 hidden h-14 w-14 -translate-y-1/2 place-items-center rounded-full bg-black/35 text-white ring-1 ring-white/30 backdrop-blur transition hover:bg-gold sm:grid lg:right-[60px]"
+        className="absolute right-4 top-1/2 hidden h-14 w-14 -translate-y-1/2 place-items-center rounded-full bg-black/35 text-white ring-1 ring-white/30 backdrop-blur transition hover:bg-gold-gradient sm:grid lg:right-[60px]"
       >
         <ChevronRight size={26} />
       </button>
@@ -109,7 +109,7 @@ export function HeroSlider() {
             onClick={() => setIndex(i)}
             aria-label={`স্লাইড ${i + 1}`}
             aria-current={i === index}
-            className={`h-2 rounded-full transition-all duration-500 ${i === index ? "w-8 bg-gold" : "w-2 bg-white/60 hover:bg-white"}`}
+            className={`h-2 rounded-full transition-all duration-500 ${i === index ? "w-8 bg-gold-gradient" : "w-2 bg-white/60 hover:bg-white"}`}
           />
         ))}
       </div>

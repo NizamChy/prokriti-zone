@@ -76,7 +76,7 @@ async function Orders({ searchParams }: { searchParams: PageProps<"/admin">["sea
               href={href(cur, { status: t.key, page: undefined })}
               aria-current={active ? "page" : undefined}
               className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
-                active ? "border-gold bg-gold text-white" : "border-line bg-white hover:border-gold"
+                active ? "border-gold bg-gold-gradient text-white" : "border-line bg-white hover:border-gold"
               }`}
             >
               {t.label}
