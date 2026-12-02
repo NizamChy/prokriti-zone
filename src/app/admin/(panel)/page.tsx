@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Form from "next/form";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ChevronLeft, ChevronRight, Inbox, Search } from "lucide-react";
@@ -55,7 +56,7 @@ async function Orders({ searchParams }: { searchParams: PageProps<"/admin">["sea
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h1 className="text-2xl font-bold">অর্ডার</h1>
-        <form action="/admin" className="relative w-full sm:w-72">
+        <Form action="/admin" className="relative w-full sm:w-72">
           {status && <input type="hidden" name="status" value={status} />}
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
           <input
@@ -64,7 +65,7 @@ async function Orders({ searchParams }: { searchParams: PageProps<"/admin">["sea
             placeholder="অর্ডার নম্বর, ফোন বা নাম"
             className="w-full rounded-xl border border-line bg-white py-2.5 pr-3 pl-9 text-sm outline-none focus:border-gold"
           />
-        </form>
+        </Form>
       </div>
 
       <nav className="no-scrollbar mt-5 flex gap-2 overflow-x-auto pb-1" aria-label="স্ট্যাটাস">

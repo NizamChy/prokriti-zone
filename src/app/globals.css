@@ -164,6 +164,41 @@ body {
   animation: fade 0.3s ease both;
 }
 
+
+/* Admin panel feel ---------------------------------------------------- */
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.animate-page {
+  animation: page-in 0.35s var(--ease-out-soft) both;
+}
+/* Every button and link answers a press, so a click never feels ignored.
+   In a layer so a component's own Tailwind transition classes still win. */
+@layer components {
+  .admin-ui :is(button, a, summary, select) {
+    transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+    transition-duration: 0.2s;
+  }
+  .admin-ui :is(button, summary):not(:disabled):active,
+  .admin-ui main a:not(:has(img)):active {
+    transform: scale(0.97);
+  }
+  .admin-ui :is(input, textarea, select):focus {
+    box-shadow: 0 0 0 3px rgba(200, 150, 30, 0.15);
+  }
+  .admin-ui [aria-busy="true"] {
+    cursor: wait;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

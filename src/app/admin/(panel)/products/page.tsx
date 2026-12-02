@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Form from "next/form";
 import Link from "next/link";
 import { Suspense } from "react";
 import { CircleCheck, EyeOff, PackageX, Plus, Search, TriangleAlert } from "lucide-react";
@@ -80,7 +81,7 @@ async function Products({ searchParams }: { searchParams: PageProps<"/admin/prod
         </p>
       )}
 
-      <form action="/admin/products" className="mt-5 flex flex-wrap gap-2">
+      <Form action="/admin/products" className="mt-5 flex flex-wrap gap-2">
         <div className="relative min-w-0 flex-1 sm:max-w-xs">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
           <input
@@ -101,7 +102,7 @@ async function Products({ searchParams }: { searchParams: PageProps<"/admin/prod
           ))}
         </select>
         <button className="rounded-xl border border-line bg-white px-4 text-sm font-semibold hover:border-gold">খুঁজুন</button>
-      </form>
+      </Form>
 
       {list.length === 0 ? (
         <p className="mt-6 rounded-2xl border border-dashed border-line bg-white py-14 text-center text-muted">এই খোঁজে কোনো পণ্য নেই।</p>
