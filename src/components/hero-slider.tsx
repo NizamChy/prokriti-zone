@@ -4,42 +4,22 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-
-const slides = [
-  {
-    image: "/images/site/hero-1.jpg",
-    title: "প্রকৃতির খাঁটি স্বাদ, আপনার দোরগোড়ায়",
-    text: "বাছাই করা সিড, বাদাম ও মসলা, ভেজাল ছাড়া",
-    cta: { href: "/shop", label: "এখনই কিনুন" },
-  },
-  {
-    image: "/images/site/hero-2.jpg",
-    title: "এক কাপ ফুলের চায়ে দিনের প্রশান্তি",
-    text: "অপরাজিতা, রোজেলা, গোলাপসহ ১৩ রকমের হারবাল চা",
-    cta: { href: "/category/herbal-tea", label: "চা দেখুন" },
-  },
-  {
-    image: "/images/site/section-bg.jpg",
-    title: "কম্বোতে কিনুন, বেশি সাশ্রয় করুন",
-    text: "জনপ্রিয় পণ্যগুলো একসাথে, কম দামে",
-    cta: { href: "/category/combo", label: "কম্বো অফার দেখুন" },
-  },
-];
+import type { Slide } from "@/lib/catalog";
 
 const INTERVAL = 6500;
 
-export function HeroSlider() {
+export function HeroSlider({ slides }: { slides: Slide[] }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const touchX = useRef<number | null>(null);
 
-  const go = useCallback((dir: number) => setIndex((i) => (i + dir + slides.length) % slides.length), []);
+  const go = useCallback((dir: number) => setIndex((i) => (i + dir + slides.length) % slides.length), [slides.length]);
 
   useEffect(() => {
-    if (paused) return;
+    if (paused || slides.length < 2) return;
     const id = setTimeout(() => go(1), INTERVAL);
     return () => clearTimeout(id);
-  }, [index, paused, go]);
+  }, [index, paused, go, slides.length]);
 
   return (
     <section
@@ -60,7 +40,7 @@ export function HeroSlider() {
         const active = i === index;
         return (
           <div
-            key={s.image}
+            key={s.id}
             className={`absolute inset-0 transition-opacity duration-1000 ${active ? "opacity-100" : "opacity-0"}`}
             aria-hidden={!active}
           >
@@ -77,16 +57,20 @@ export function HeroSlider() {
             {active && (
               <div className="absolute inset-x-0 top-[13%] mx-auto flex max-w-[720px] flex-col items-center px-6 text-center text-white">
                 <h1 className="animate-rise text-[34px] font-bold leading-[1.15] sm:text-5xl lg:text-[64px]">{s.title}</h1>
-                <p className="animate-rise mt-5 text-lg text-white/85 [animation-delay:120ms] sm:text-xl">{s.text}</p>
-                <Link href={s.cta.href} className="animate-rise btn btn-gold mt-8 px-8 py-4 text-lg [animation-delay:240ms]">
-                  {s.cta.label}
-                </Link>
+                {s.text && <p className="animate-rise mt-5 text-lg text-white/85 [animation-delay:120ms] sm:text-xl">{s.text}</p>}
+                {s.ctaLabel && s.ctaHref && (
+                  <Link href={s.ctaHref} className="animate-rise btn btn-gold mt-8 px-8 py-4 text-lg [animation-delay:240ms]">
+                    {s.ctaLabel}
+                  </Link>
+                )}
               </div>
             )}
           </div>
         );
       })}
 
+      {slides.length > 1 && (
+      <>
       <button
         onClick={() => go(-1)}
         aria-label="আগের স্লাইড"
@@ -105,7 +89,7 @@ export function HeroSlider() {
       <div className="absolute bottom-24 left-1/2 flex -translate-x-1/2 gap-2 sm:bottom-28">
         {slides.map((s, i) => (
           <button
-            key={s.image}
+            key={s.id}
             onClick={() => setIndex(i)}
             aria-label={`স্লাইড ${i + 1}`}
             aria-current={i === index}
@@ -113,6 +97,8 @@ export function HeroSlider() {
           />
         ))}
       </div>
+      </>
+      )}
     </section>
   );
 }

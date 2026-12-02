@@ -15,8 +15,8 @@ import {
 import { DealSection } from "@/components/deal-section";
 import { HeroSlider } from "@/components/hero-slider";
 import { ProductCard } from "@/components/product-card";
-import { bestDiscount, categories, categoryImage } from "@/lib/catalog";
-import { getProducts } from "@/lib/products";
+import { bestDiscount, categoryImage, isInStock, seedSlides } from "@/lib/catalog";
+import { getCategories, getProducts, getSlides } from "@/lib/products";
 
 const steps: { Icon: LucideIcon; title: string; text: string }[] = [
   { Icon: Sprout, title: "সংগ্রহ", text: "বিশ্বস্ত কৃষক ও উৎপাদকের কাছ থেকে সরাসরি কাঁচামাল আনি" },
@@ -60,8 +60,12 @@ function Reason({ Icon, title, text, align }: { Icon: LucideIcon; title: string;
 }
 
 export default async function Home() {
-  const products = await getProducts();
-  const dealCandidates = [...products].sort((a, b) => bestDiscount(b) - bestDiscount(a)).slice(0, 16);
+  const [products, categories, slides] = await Promise.all([getProducts(), getCategories(), getSlides()]);
+  // Admin picks win; with none picked, the biggest discounts rotate daily.
+  const picked = products.filter((p) => p.deal && isInStock(p));
+  const dealCandidates = picked.length
+    ? picked
+    : [...products].filter(isInStock).sort((a, b) => bestDiscount(b) - bestDiscount(a)).slice(0, 16);
   const bestSellers = products.filter((p) => p.bestSeller).slice(0, 8);
   const teas = products.filter((p) => p.category === "herbal-tea").slice(0, 4);
 
@@ -69,7 +73,7 @@ export default async function Home() {
     <>
       {/* Hero + overlapping category strip (Figma: Group 69) */}
       <div className="container-pz pt-3">
-        <HeroSlider />
+        <HeroSlider slides={slides.length ? slides : seedSlides} />
         <nav
           aria-label="ক্যাটাগরি"
           className="relative z-10 mx-auto -mt-16 max-w-[1080px] rounded-lg bg-white px-2 py-6 shadow-soft sm:-mt-20 sm:px-6 sm:py-8"
@@ -89,7 +93,7 @@ export default async function Home() {
         </nav>
       </div>
 
-      <DealSection candidates={dealCandidates} />
+      {dealCandidates.length > 0 && <DealSection candidates={dealCandidates} />}
 
       {/* Best sellers */}
       <section className="container-pz mt-24" aria-labelledby="best-title">

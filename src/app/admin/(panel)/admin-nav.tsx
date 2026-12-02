@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Package, ReceiptText } from "lucide-react";
+import { House, LayoutGrid, Package, ReceiptText } from "lucide-react";
 
 const links = [
   { href: "/admin", label: "অর্ডার", Icon: ReceiptText, match: (p: string) => p === "/admin" || p.startsWith("/admin/orders") },
   { href: "/admin/products", label: "পণ্য", Icon: Package, match: (p: string) => p.startsWith("/admin/products") },
+  { href: "/admin/categories", label: "ক্যাটাগরি", Icon: LayoutGrid, match: (p: string) => p.startsWith("/admin/categories") },
+  { href: "/admin/home", label: "হোমপেজ", Icon: House, match: (p: string) => p.startsWith("/admin/home") },
 ];
 
 export function AdminNav() {

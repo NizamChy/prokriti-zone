@@ -1,12 +1,13 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { effectivePrice, isInStock, productImage } from "@/lib/catalog";
+import { effectivePrice, isInStock, maxQty, productImage, variantAvailable } from "@/lib/catalog";
 import type { CartProduct } from "@/lib/products";
 
 export type CartItem = { slug: string; label: string; qty: number };
 
-export type CartLine = CartItem & { nameBn: string; image: string; unitPrice: number; lineTotal: number };
+/** max: most packets this line can have (stock left, capped at 50). */
+export type CartLine = CartItem & { max: number; nameBn: string; image: string; unitPrice: number; lineTotal: number };
 
 type CartContextValue = {
   items: CartItem[];
@@ -81,9 +82,12 @@ export function CartProvider({ children, products }: { children: React.ReactNode
       // Lines whose product was removed, hidden or sold out drop out of the cart.
       const product = products.find((p) => p.slug === item.slug);
       const variant = product?.variants.find((v) => v.label === item.label);
-      if (!product || !variant || !isInStock(product)) return [];
+      if (!product || !variant || !isInStock(product) || !variantAvailable(variant)) return [];
       const unitPrice = effectivePrice(variant);
-      return [{ ...item, nameBn: product.nameBn, image: productImage(product), unitPrice, lineTotal: unitPrice * item.qty }];
+      // Never more than what is left in stock.
+      const max = maxQty(variant);
+      const qty = Math.min(item.qty, max);
+      return [{ ...item, qty, max, nameBn: product.nameBn, image: productImage(product), unitPrice, lineTotal: unitPrice * qty }];
     });
     return {
       items,

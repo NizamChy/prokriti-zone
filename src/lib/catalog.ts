@@ -4,16 +4,21 @@
 // Since the products table exists, this list is only the seed (supabase/migrations)
 // and the fallback when Supabase is not configured. Live data: src/lib/products.ts.
 
-export type Variant = { label: string; price: number; salePrice?: number };
+/** stock: packets left; missing or null = not counted (always available). */
+export type Variant = { label: string; price: number; salePrice?: number; stock?: number | null };
 
 export type Category = {
   slug: string;
   nameBn: string;
   nameEn: string;
   blurb: string;
-  /** product slug whose photo represents the category */
-  cover: string;
+  /** uploaded photo URL (admin) */
+  image?: string;
+  /** product slug whose bundled photo stands in when there is no image */
+  cover?: string;
 };
+
+export type Slide = { id: string; image: string; title: string; text: string; ctaLabel: string; ctaHref: string };
 
 export type Product = {
   slug: string;
@@ -30,9 +35,14 @@ export type Product = {
   inStock?: boolean;
   /** uploaded photo URL; falls back to /images/products/<slug>.jpg */
   image?: string;
+  /** extra photos shown after the main one */
+  gallery?: string[];
+  /** picked by the admin for "আজকের অফার" */
+  deal?: boolean;
 };
 
-export const categories: Category[] = [
+/** Seed and fallback (no Supabase). Live data: getCategories() in src/lib/products.ts. */
+export const seedCategories: Category[] = [
   { slug: "seeds", nameBn: "বীজ ও সিড", nameEn: "Seeds", blurb: "ফাইবার ও ওমেগা-৩ এর প্রাকৃতিক উৎস", cover: "chia-seed" },
   { slug: "superfood-powder", nameBn: "সুপারফুড পাউডার", nameEn: "Superfood Powder", blurb: "প্রতিদিনের পুষ্টি, এক চামচে", cover: "beetroot-powder" },
   { slug: "spice-powder", nameBn: "মসলা পাউডার", nameEn: "Spice Powder", blurb: "ভেজালমুক্ত ঘরোয়া মসলা", cover: "chili-powder" },
@@ -212,7 +222,33 @@ export const seedProducts: Product[] = raw.map((p) => ({
   usage: p.usage ?? defaultUsage,
 }));
 
-export const getCategory = (slug: string) => categories.find((c) => c.slug === slug);
+/** Seed and fallback for the hero slider. Live data: getSlides() in src/lib/products.ts. */
+export const seedSlides: Slide[] = [
+  {
+    id: "seed-1",
+    image: "/images/site/hero-1.jpg",
+    title: "প্রকৃতির খাঁটি স্বাদ, আপনার দোরগোড়ায়",
+    text: "বাছাই করা সিড, বাদাম ও মসলা, ভেজাল ছাড়া",
+    ctaLabel: "এখনই কিনুন",
+    ctaHref: "/shop",
+  },
+  {
+    id: "seed-2",
+    image: "/images/site/hero-2.jpg",
+    title: "এক কাপ ফুলের চায়ে দিনের প্রশান্তি",
+    text: "অপরাজিতা, রোজেলা, গোলাপসহ ১৩ রকমের হারবাল চা",
+    ctaLabel: "চা দেখুন",
+    ctaHref: "/category/herbal-tea",
+  },
+  {
+    id: "seed-3",
+    image: "/images/site/section-bg.jpg",
+    title: "কম্বোতে কিনুন, বেশি সাশ্রয় করুন",
+    text: "জনপ্রিয় পণ্যগুলো একসাথে, কম দামে",
+    ctaLabel: "কম্বো অফার দেখুন",
+    ctaHref: "/category/combo",
+  },
+];
 
 export const effectivePrice = (variant: Variant) => variant.salePrice ?? variant.price;
 export const discountPercent = (variant: Variant) =>
@@ -223,8 +259,18 @@ export const toBn = (n: number | string) => String(n).replace(/\d/g, (d) => bnDi
 export const taka = (n: number) => `৳${toBn(n.toLocaleString("en-IN"))}`;
 
 export const productImage = (p: { slug: string; image?: string | null }) => p.image || `/images/products/${p.slug}.jpg`;
-export const categoryImage = (c: Category) => productImage({ slug: c.cover });
-export const isInStock = (p: { inStock?: boolean }) => p.inStock !== false;
+export const categoryImage = (c: Pick<Category, "image" | "cover">) =>
+  c.image || (c.cover ? productImage({ slug: c.cover }) : "/images/site/section-bg.jpg");
+
+/** Stock at or below this shows "মাত্র Xটি বাকি" and the admin's low-stock flag. */
+export const LOW_STOCK = 5;
+export const isCounted = (v: Variant): v is Variant & { stock: number } => typeof v.stock === "number";
+export const variantAvailable = (v: Variant) => !isCounted(v) || v.stock > 0;
+/** Orderable: switched on by the admin and at least one weight left. */
+export const isInStock = (p: { inStock?: boolean; variants: Variant[] }) => p.inStock !== false && p.variants.some(variantAvailable);
+/** Most packets of one variant that fit in a single order. */
+export const maxQty = (v: Variant) => (isCounted(v) ? Math.min(50, Math.max(0, v.stock)) : 50);
+export const firstAvailable = (p: { variants: Variant[] }) => p.variants.find(variantAvailable) ?? p.variants[0];
 
 /** Lowest and highest selling price across a product's variants. */
 export const priceRange = (p: Product) => {

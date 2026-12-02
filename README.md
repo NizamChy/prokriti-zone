@@ -19,8 +19,11 @@ Hosting: [Netlify](https://app.netlify.com/projects/prokriti-zone) · Database: 
 - **Cart and checkout:** a slide-in cart and Cash on Delivery checkout with three delivery zones (inside Dhaka ৳60, sub Dhaka ৳70, outside Dhaka ৳100). The server re-prices every order.
 - **Orders:** orders are saved to Supabase and get a number like `PZ2611291234`. Customers track them with the order number plus their phone.
 - **Admin (`/admin`):** login is restricted to an email allowlist.
-  - Orders: list with status tabs, search and paging, plus an order detail page with status and note updates.
-  - Products: add and edit products, prices and photos, and switch visibility and stock on or off. Changes show on the site immediately.
+  - Orders: list with status tabs, search and paging, plus an order detail page with status and note updates. Cancelling an order puts its stock back; reopening it takes the stock out again.
+  - Products: add, edit and delete products, with prices, a main photo and up to 5 extra photos, plus visibility and stock switches. Each weight can have a stock count (blank = not counted): orders take it down atomically, a sold-out weight can't be ordered, and the list flags low stock (5 or fewer).
+  - Categories: add, edit, hide, reorder and delete (only empty) categories with their photo.
+  - Home page: manage the hero slider slides and pick the "আজকের অফার" products (with none picked, the biggest discounts show).
+  - Changes show on the site immediately.
 - **Security:** row-level security is on with no public access. All database work runs on the server with the secret key.
 
 ## Stack
@@ -59,9 +62,9 @@ Netlify builds and deploys every push to `master` (settings in `netlify.toml`). 
 | Path | What |
 | --- | --- |
 | `src/app/(shop)/` | Storefront pages (home, shop, category, product, cart, checkout, track order, policies) |
-| `src/app/admin/` | Admin login, orders and products |
-| `src/lib/products.ts` | Cached product loader (`"use cache"`, invalidated from admin) |
-| `src/lib/catalog.ts` | Categories, types, helpers and the seed catalog |
+| `src/app/admin/` | Admin login, orders, products, categories and home page |
+| `src/lib/products.ts` | Cached product, category and slide loaders (`"use cache"`, invalidated from admin) |
+| `src/lib/catalog.ts` | Types, price and stock helpers, and the seed catalog |
 | `src/lib/site.ts` | Hotline, WhatsApp, delivery zones |
 | `src/proxy.ts` | Keeps the admin session fresh on `/admin` routes |
 | `supabase/migrations/` | Tables, RPC, storage bucket and product seed |

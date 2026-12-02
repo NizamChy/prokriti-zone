@@ -4,21 +4,21 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { CategoryChips } from "@/components/category-chips";
 import { ProductCard } from "@/components/product-card";
-import { categories, categoryImage, getCategory, toBn } from "@/lib/catalog";
-import { productsIn } from "@/lib/products";
+import { categoryImage, toBn } from "@/lib/catalog";
+import { getCategories, getCategory, productsIn } from "@/lib/products";
 
-export function generateStaticParams() {
-  return categories.map((c) => ({ slug: c.slug }));
+export async function generateStaticParams() {
+  return (await getCategories()).map((c) => ({ slug: c.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/category/[slug]">): Promise<Metadata> {
-  const cat = getCategory((await params).slug);
+  const cat = await getCategory((await params).slug);
   return cat ? { title: cat.nameBn, description: cat.blurb } : {};
 }
 
 async function CategoryPageContent({ params }: { params: PageProps<"/category/[slug]">["params"] }) {
   const { slug } = await params;
-  const cat = getCategory(slug);
+  const cat = await getCategory(slug);
   if (!cat) notFound();
   const list = await productsIn(slug);
 

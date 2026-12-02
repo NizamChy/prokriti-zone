@@ -3,13 +3,14 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ArrowLeft } from "lucide-react";
 import { requireAdmin } from "@/lib/admin-auth";
+import { listAllCategories } from "@/lib/admin-products";
 import { ProductForm } from "../product-form";
 
 export const metadata: Metadata = { title: "নতুন পণ্য" };
 
 async function Gate() {
   await requireAdmin();
-  return <ProductForm />;
+  return <ProductForm categories={await listAllCategories()} />;
 }
 
 export default function NewProduct() {

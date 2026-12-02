@@ -1,60 +1,84 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { EyeOff, PackageX, Plus, Search } from "lucide-react";
+import { CircleCheck, EyeOff, PackageX, Plus, Search, TriangleAlert } from "lucide-react";
 import { requireAdmin } from "@/lib/admin-auth";
-import { listAllProducts } from "@/lib/admin-products";
-import { categories, getCategory, priceRange, productImage, taka, toBn } from "@/lib/catalog";
+import { listAllCategories, listAllProducts } from "@/lib/admin-products";
+import { isCounted, isInStock, LOW_STOCK, priceRange, productImage, taka, toBn, type Variant } from "@/lib/catalog";
 import { fromRow } from "@/lib/product-row";
 import { toggleProduct } from "../../product-actions";
+import { Switch } from "../switch";
 
 export const metadata: Metadata = { title: "পণ্য" };
 
-function Toggle({ slug, field, on, label }: { slug: string; field: "active" | "in_stock"; on: boolean; label: string }) {
+/** A weight whose counted stock is running out (but not yet 0). */
+const isLow = (v: Variant) => isCounted(v) && v.stock > 0 && v.stock <= LOW_STOCK;
+
+function StockCell({ variants }: { variants: Variant[] }) {
+  const counted = variants.filter(isCounted);
+  if (counted.length === 0) return <span className="text-xs text-muted">হিসাব নেই</span>;
   return (
-    <form action={toggleProduct}>
-      <input type="hidden" name="slug" value={slug} />
-      <input type="hidden" name="field" value={field} />
-      <input type="hidden" name="value" value={String(!on)} />
-      <button
-        role="switch"
-        aria-checked={on}
-        aria-label={label}
-        title={label}
-        className={`relative h-6 w-11 rounded-full transition-colors ${on ? "bg-gold-gradient" : "bg-zinc-300"}`}
-      >
-        <span className={`absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition-transform ${on ? "translate-x-5" : ""}`} />
-      </button>
-    </form>
+    <ul className="space-y-0.5 text-xs">
+      {counted.map((v) => (
+        <li key={v.label} className={v.stock === 0 ? "font-semibold text-red-700" : isLow(v) ? "font-semibold text-amber-700" : "text-muted"}>
+          <span className="font-en">{v.label}</span>: {v.stock === 0 ? "শেষ" : `${toBn(v.stock)}টি`}
+        </li>
+      ))}
+    </ul>
   );
 }
 
 async function Products({ searchParams }: { searchParams: PageProps<"/admin/products">["searchParams"] }) {
   await requireAdmin();
-  const [sp, rows] = await Promise.all([searchParams, listAllProducts()]);
+  const [sp, rows, cats] = await Promise.all([searchParams, listAllProducts(), listAllCategories()]);
+  const catName = new Map(cats.map((c) => [c.slug, c.name_bn]));
   const q = typeof sp.q === "string" ? sp.q.trim().toLowerCase() : "";
-  const cat = typeof sp.category === "string" && getCategory(sp.category) ? sp.category : "";
+  const cat = typeof sp.category === "string" && catName.has(sp.category) ? sp.category : "";
+  const lowOnly = sp.stock === "low";
+  const needsStock = (r: (typeof rows)[number]) => !isInStock(fromRow(r)) || r.variants.some((v) => isLow(v) || (isCounted(v) && v.stock === 0));
   const list = rows.filter(
     (r) =>
       (!cat || r.category === cat) &&
+      (!lowOnly || needsStock(r)) &&
       (!q || r.name_bn.toLowerCase().includes(q) || r.name_en.toLowerCase().includes(q) || r.slug.includes(q)),
   );
   const hidden = rows.filter((r) => !r.active).length;
-  const out = rows.filter((r) => !r.in_stock).length;
+  const out = rows.filter((r) => !isInStock(fromRow(r))).length;
+  const low = rows.filter((r) => r.active && r.variants.some(isLow)).length;
+  const deleted = typeof sp.deleted === "string" ? sp.deleted : "";
 
   return (
     <>
+      {deleted && (
+        <p role="status" className="animate-rise mb-5 flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 font-semibold text-emerald-800">
+          <CircleCheck className="size-5" /> &quot;{deleted}&quot; মুছে ফেলা হয়েছে।
+        </p>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold">পণ্য</h1>
           <p className="mt-1 text-sm text-muted">
             মোট {toBn(rows.length)}টি · লুকানো {toBn(hidden)} · স্টক শেষ {toBn(out)}
+            {low > 0 && (
+              <>
+                {" · "}
+                <Link href="/admin/products?stock=low" className="inline-flex items-center gap-1 font-semibold text-amber-700 hover:underline">
+                  <TriangleAlert className="size-3.5" /> স্টক কম {toBn(low)}টি
+                </Link>
+              </>
+            )}
           </p>
         </div>
         <Link href="/admin/products/new" className="btn btn-gold">
           <Plus className="size-5" /> নতুন পণ্য
         </Link>
       </div>
+      {lowOnly && (
+        <p className="mt-4 flex flex-wrap items-center gap-2 rounded-xl bg-amber-50 px-4 py-2.5 text-sm text-amber-900">
+          শুধু যেসব পণ্যের স্টক কম বা শেষ সেগুলো দেখাচ্ছে।
+          <Link href="/admin/products" className="font-semibold underline">সব দেখুন</Link>
+        </p>
+      )}
 
       <form action="/admin/products" className="mt-5 flex flex-wrap gap-2">
         <div className="relative min-w-0 flex-1 sm:max-w-xs">
@@ -72,8 +96,8 @@ async function Products({ searchParams }: { searchParams: PageProps<"/admin/prod
           className="rounded-xl border border-line bg-white px-3 py-2.5 text-sm outline-none focus:border-gold"
         >
           <option value="">সব ক্যাটাগরি</option>
-          {categories.map((c) => (
-            <option key={c.slug} value={c.slug}>{c.nameBn}</option>
+          {cats.map((c) => (
+            <option key={c.slug} value={c.slug}>{c.name_bn}</option>
           ))}
         </select>
         <button className="rounded-xl border border-line bg-white px-4 text-sm font-semibold hover:border-gold">খুঁজুন</button>
@@ -89,6 +113,7 @@ async function Products({ searchParams }: { searchParams: PageProps<"/admin/prod
                 <th className="px-4 py-3 font-semibold">পণ্য</th>
                 <th className="px-4 py-3 font-semibold">ক্যাটাগরি</th>
                 <th className="px-4 py-3 text-right font-semibold">দাম</th>
+                <th className="px-4 py-3 font-semibold">স্টক</th>
                 <th className="px-4 py-3 text-center font-semibold">সাইটে দেখাবে</th>
                 <th className="px-4 py-3 text-center font-semibold">স্টকে আছে</th>
               </tr>
@@ -109,22 +134,25 @@ async function Products({ searchParams }: { searchParams: PageProps<"/admin/prod
                         <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted">
                           <span className="font-en">{r.name_en || r.slug}</span>
                           {!r.active && <span className="inline-flex items-center gap-0.5 text-zinc-600"><EyeOff className="size-3" />লুকানো</span>}
-                          {!r.in_stock && <span className="inline-flex items-center gap-0.5 text-red-700"><PackageX className="size-3" />স্টক শেষ</span>}
+                          {!isInStock(p) && <span className="inline-flex items-center gap-0.5 text-red-700"><PackageX className="size-3" />স্টক শেষ</span>}
                         </div>
                       </div>
                     </td>
-                    <td className="hidden text-muted md:table-cell md:px-4 md:py-3">{getCategory(r.category)?.nameBn ?? r.category}</td>
+                    <td className="hidden text-muted md:table-cell md:px-4 md:py-3">{catName.get(r.category) ?? r.category}</td>
                     <td className="font-en font-semibold md:px-4 md:py-3 md:text-right">{min === max ? taka(min) : `${taka(min)} – ${taka(max)}`}</td>
+                    <td className="w-full md:w-auto md:px-4 md:py-3">
+                      <StockCell variants={r.variants} />
+                    </td>
                     <td className="md:px-4 md:py-3">
                       <div className="flex items-center gap-2 md:justify-center">
                         <span className="text-xs text-muted md:hidden">সাইটে</span>
-                        <Toggle slug={r.slug} field="active" on={r.active} label="সাইটে দেখাবে" />
+                        <Switch action={toggleProduct} fields={{ slug: r.slug, field: "active" }} on={r.active} label="সাইটে দেখাবে" />
                       </div>
                     </td>
                     <td className="md:px-4 md:py-3">
                       <div className="flex items-center gap-2 md:justify-center">
                         <span className="text-xs text-muted md:hidden">স্টক</span>
-                        <Toggle slug={r.slug} field="in_stock" on={r.in_stock} label="স্টকে আছে" />
+                        <Switch action={toggleProduct} fields={{ slug: r.slug, field: "in_stock" }} on={r.in_stock} label="স্টকে আছে" />
                       </div>
                     </td>
                   </tr>

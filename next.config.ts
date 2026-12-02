@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     // Admin photo uploads (the browser shrinks them first, this is the hard cap).
-    serverActions: { bodySizeLimit: "6mb" },
+    serverActions: { bodySizeLimit: "10mb" },
   },
   partialPrefetching: true,
   turbopack: {

@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Check, ChevronRight, Leaf, Truck, Wallet } from "lucide-react";
 import { BuyBox } from "@/components/buy-box";
+import { ProductGallery } from "@/components/product-gallery";
 import { ProductCard } from "@/components/product-card";
-import { getCategory, isInStock, priceRange, productImage } from "@/lib/catalog";
-import { getProduct, getProducts, productsIn } from "@/lib/products";
+import { isInStock, priceRange, productImage } from "@/lib/catalog";
+import { getCategory, getProduct, getProducts, productsIn } from "@/lib/products";
 import { site } from "@/lib/site";
 
 export async function generateStaticParams() {
@@ -34,7 +34,7 @@ async function ProductPageContent({ params }: { params: PageProps<"/product/[slu
   const { slug } = await params;
   const product = await getProduct(slug);
   if (!product) notFound();
-  const cat = getCategory(product.category);
+  const cat = await getCategory(product.category);
   const related = (await productsIn(product.category)).filter((p) => p.slug !== slug).slice(0, 4);
   const { min, max } = priceRange(product);
 
@@ -59,23 +59,18 @@ async function ProductPageContent({ params }: { params: PageProps<"/product/[slu
       <nav aria-label="ব্রেডক্রাম্ব" className="flex flex-wrap items-center gap-1 text-sm text-muted">
         <Link href="/" className="hover:text-gold-dark">হোম</Link>
         <ChevronRight size={14} />
-        <Link href={`/category/${cat?.slug}`} className="hover:text-gold-dark">{cat?.nameBn}</Link>
-        <ChevronRight size={14} />
+        {cat && (
+          <>
+            <Link href={`/category/${cat.slug}`} className="hover:text-gold-dark">{cat.nameBn}</Link>
+            <ChevronRight size={14} />
+          </>
+        )}
         <span className="text-ink">{product.nameBn}</span>
       </nav>
 
       <div className="mt-6 grid gap-8 lg:grid-cols-2 lg:gap-14">
         <div className="lg:sticky lg:top-28 lg:self-start">
-          <div data-product-image className="group relative aspect-square overflow-hidden rounded-lg border border-line bg-sand">
-            <Image
-              src={productImage(product)}
-              alt={product.nameBn}
-              fill
-              priority
-              sizes="(min-width: 1024px) 600px, 100vw"
-              className="object-cover transition-transform duration-700 ease-[var(--ease-out-soft)] group-hover:scale-105"
-            />
-          </div>
+          <ProductGallery images={[productImage(product), ...(product.gallery ?? [])]} name={product.nameBn} />
         </div>
 
         <div>

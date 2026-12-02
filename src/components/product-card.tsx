@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { bestDiscount, isInStock, priceRange, productImage, taka, toBn, type Product } from "@/lib/catalog";
+import { bestDiscount, firstAvailable, isInStock, priceRange, productImage, taka, toBn, type Product } from "@/lib/catalog";
 import { QuickAdd } from "./quick-add";
 
 export function ProductCard({ product, priority = false }: { product: Product; priority?: boolean }) {
@@ -44,7 +44,7 @@ export function ProductCard({ product, priority = false }: { product: Product; p
         </Link>
         <p className="mt-1 text-[13px] text-muted">{product.variants.map((v) => v.label).join(" / ")}</p>
         <div className="mt-auto space-y-2 pt-4">
-          <QuickAdd slug={product.slug} label={product.variants[0].label} disabled={!inStock} />
+          <QuickAdd slug={product.slug} label={firstAvailable(product).label} disabled={!inStock} />
           <Link href={href} className="block text-[15px] font-bold text-gold-dark hover:underline">
             বিস্তারিত দেখুন
           </Link>

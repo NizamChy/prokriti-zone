@@ -1,8 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { categories, categoryImage } from "@/lib/catalog";
+import { categoryImage } from "@/lib/catalog";
+import { getCategories } from "@/lib/products";
 
-export function CategoryChips({ active }: { active?: string }) {
+export async function CategoryChips({ active }: { active?: string }) {
+  const categories = await getCategories();
   const base = "flex shrink-0 items-center gap-2 rounded-full border py-1.5 pl-1.5 pr-4 text-[14px] font-medium transition";
   return (
     <nav aria-label="ক্যাটাগরি" className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">

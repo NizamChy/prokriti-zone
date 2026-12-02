@@ -21,7 +21,8 @@ export function DealSection({ candidates }: { candidates: Product[] }) {
     setDay(dhakaDay());
   }, []);
 
-  const deals = pick(candidates, day ?? 0, 4);
+  // Never repeat a product when there are fewer than four picks.
+  const deals = pick(candidates, day ?? 0, Math.min(4, candidates.length));
 
   return (
     <section className="container-pz mt-20" aria-labelledby="deal-title">

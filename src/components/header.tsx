@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ChevronDown, Menu, Phone, Search, ShoppingBag, Truck, X } from "lucide-react";
-import { categories, categoryImage, toBn } from "@/lib/catalog";
+import { categoryImage, toBn, type Category } from "@/lib/catalog";
 import { site } from "@/lib/site";
 import { useCart } from "./cart-provider";
 
@@ -68,7 +68,7 @@ function CartButton() {
   );
 }
 
-export function Header() {
+export function Header({ categories }: { categories: Category[] }) {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();

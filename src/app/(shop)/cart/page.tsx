@@ -41,7 +41,7 @@ export default function CartPage() {
                   <div className="flex items-center rounded-lg border border-line">
                     <button className="grid h-9 w-9 place-items-center" onClick={() => setQty(l.slug, l.label, l.qty - 1)} aria-label="কমান"><Minus size={15} /></button>
                     <span className="w-7 text-center font-semibold">{toBn(l.qty)}</span>
-                    <button className="grid h-9 w-9 place-items-center" onClick={() => setQty(l.slug, l.label, l.qty + 1)} aria-label="বাড়ান"><Plus size={15} /></button>
+                    <button className="grid h-9 w-9 place-items-center disabled:opacity-30" disabled={l.qty >= l.max} onClick={() => setQty(l.slug, l.label, l.qty + 1)} aria-label="বাড়ান"><Plus size={15} /></button>
                   </div>
                   <button onClick={() => remove(l.slug, l.label)} className="flex items-center gap-1 text-sm text-muted hover:text-red-600">
                     <Trash2 size={15} /> মুছুন

@@ -1,12 +1,16 @@
 "use client";
 
 import { startTransition, useActionState, useRef, useState } from "react";
-import { CircleCheck, ImagePlus, LoaderCircle, Plus, Trash2 } from "lucide-react";
-import { categories } from "@/lib/catalog";
-import type { ProductRow } from "@/lib/product-row";
+import { CircleCheck, ImagePlus, LoaderCircle, Plus, Trash2, X } from "lucide-react";
+import { toBn } from "@/lib/catalog";
+import type { CategoryRow, ProductRow } from "@/lib/product-row";
 import { saveProduct, type ProductFormState } from "../../product-actions";
+import { shrinkImage } from "../shrink-image";
 
-type VariantDraft = { key: number; label: string; price: string; salePrice: string };
+type VariantDraft = { key: number; label: string; price: string; salePrice: string; stock: string };
+type NewPhoto = { key: number; blob: Blob; url: string };
+
+const MAX_GALLERY = 5;
 
 const field = "w-full rounded-xl border border-line bg-white px-3 py-2.5 outline-none transition-colors focus:border-gold";
 const labelCls = "mb-1.5 block text-sm font-semibold";
@@ -18,21 +22,15 @@ const toSlug = (s: string) =>
     .replace(/^-+|-+$/g, "")
     .slice(0, 80);
 
-/** Shrink big phone photos in the browser: max 1200px, WEBP, so uploads stay small. */
-async function shrink(file: File): Promise<Blob> {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(bitmap.width * scale);
-  canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
-  return new Promise((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("encode failed"))), "image/webp", 0.85),
-  );
-}
-
-export function ProductForm({ product, fallbackImage }: { product?: ProductRow; fallbackImage?: string }) {
+export function ProductForm({
+  product,
+  fallbackImage,
+  categories,
+}: {
+  product?: ProductRow;
+  fallbackImage?: string;
+  categories: Pick<CategoryRow, "slug" | "name_bn" | "active">[];
+}) {
   const isNew = !product;
   const [state, formAction, pending] = useActionState<ProductFormState, FormData>(saveProduct, {});
   const [nameEn, setNameEn] = useState(product?.name_en ?? "");
@@ -47,12 +45,47 @@ export function ProductForm({ product, fallbackImage }: { product?: ProductRow; 
       label: v.label,
       price: v.price ? String(v.price) : "",
       salePrice: "salePrice" in v && v.salePrice ? String(v.salePrice) : "",
+      stock: typeof v.stock === "number" ? String(v.stock) : "",
     })),
   );
   const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null>(null);
   const [photoError, setPhotoError] = useState("");
   const [removeImage, setRemoveImage] = useState(false);
-  const preview = photo?.url ?? (removeImage ? fallbackImage : (product?.image_url ?? fallbackImage));
+  const [savedImage, setSavedImage] = useState(product?.image_url ?? null);
+  const preview = photo?.url ?? (removeImage ? fallbackImage : (savedImage ?? fallbackImage));
+
+  // Extra photos: ones already uploaded (kept) and ones picked now (sent on save).
+  const [kept, setKept] = useState<string[]>(product?.gallery ?? []);
+  const [added, setAdded] = useState<NewPhoto[]>([]);
+  const photoKey = useRef(0);
+  const galleryRoom = MAX_GALLERY - kept.length - added.length;
+
+  // After a successful save the pending uploads are on the server now: show them as kept.
+  const [seenState, setSeenState] = useState(state);
+  if (state !== seenState) {
+    setSeenState(state);
+    if (state.saved) {
+      setSavedImage(state.saved.image_url);
+      setKept(state.saved.gallery);
+      setAdded([]);
+      setPhoto(null);
+      setRemoveImage(false);
+    }
+  }
+
+  async function onGallery(e: React.ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(e.target.files ?? []).slice(0, galleryRoom);
+    e.target.value = "";
+    setPhotoError("");
+    for (const file of files) {
+      try {
+        const blob = await shrinkImage(file);
+        setAdded((list) => [...list, { key: photoKey.current++, blob, url: URL.createObjectURL(blob) }]);
+      } catch {
+        setPhotoError("একটি ছবি পড়া যায়নি। JPG বা PNG ছবি দিন।");
+      }
+    }
+  }
 
   const setVariant = (key: number, patch: Partial<VariantDraft>) =>
     setVariants((list) => list.map((v) => (v.key === key ? { ...v, ...patch } : v)));
@@ -63,7 +96,7 @@ export function ProductForm({ product, fallbackImage }: { product?: ProductRow; 
     if (!file) return;
     setPhotoError("");
     try {
-      const blob = await shrink(file);
+      const blob = await shrinkImage(file);
       if (photo) URL.revokeObjectURL(photo.url);
       setPhoto({ blob, url: URL.createObjectURL(blob) });
       setRemoveImage(false);
@@ -79,9 +112,18 @@ export function ProductForm({ product, fallbackImage }: { product?: ProductRow; 
     const fd = new FormData(e.currentTarget);
     fd.set(
       "variants",
-      JSON.stringify(variants.map((v) => ({ label: v.label, price: Number(v.price), salePrice: v.salePrice ? Number(v.salePrice) : "" }))),
+      JSON.stringify(
+        variants.map((v) => ({
+          label: v.label,
+          price: Number(v.price),
+          salePrice: v.salePrice ? Number(v.salePrice) : "",
+          stock: v.stock === "" ? "" : Number(v.stock),
+        })),
+      ),
     );
     if (photo) fd.set("image", photo.blob, "photo.webp");
+    fd.set("gallery_keep", JSON.stringify(kept));
+    for (const a of added) fd.append("gallery_new", a.blob, `gallery-${a.key}.webp`);
     startTransition(() => formAction(fd));
   }
 
@@ -134,7 +176,10 @@ export function ProductForm({ product, fallbackImage }: { product?: ProductRow; 
               <select name="category" required defaultValue={product?.category ?? ""} className={field}>
                 <option value="" disabled>নির্বাচন করুন</option>
                 {categories.map((c) => (
-                  <option key={c.slug} value={c.slug}>{c.nameBn}</option>
+                  <option key={c.slug} value={c.slug}>
+                    {c.name_bn}
+                    {c.active ? "" : " (লুকানো)"}
+                  </option>
                 ))}
               </select>
             </label>
@@ -147,15 +192,19 @@ export function ProductForm({ product, fallbackImage }: { product?: ProductRow; 
 
         <section className="rounded-2xl border border-line bg-white p-5">
           <h2 className="font-bold">ওজন ও দাম</h2>
-          <p className="mt-1 text-sm text-muted">ছাড় না থাকলে ছাড়ের দাম খালি রাখুন।</p>
+          <p className="mt-1 text-sm text-muted">
+            ছাড় না থাকলে ছাড়ের দাম খালি রাখুন। স্টকে সংখ্যা দিলে প্রতিটি অর্ডারে নিজে থেকে কমবে, ০ হলে &quot;স্টক শেষ&quot; দেখাবে।
+            হিসাব রাখতে না চাইলে স্টক খালি রাখুন।
+          </p>
           <div className="mt-4 space-y-3">
-            <div className="hidden grid-cols-[1fr_1fr_1fr_40px] gap-3 text-xs font-semibold text-muted sm:grid">
+            <div className="hidden grid-cols-[1fr_1fr_1fr_1fr_40px] gap-3 text-xs font-semibold text-muted sm:grid">
               <span>ওজন / সাইজ</span>
               <span>আসল দাম (৳)</span>
               <span>ছাড়ের দাম (৳)</span>
+              <span>স্টক (পিস)</span>
             </div>
             {variants.map((v) => (
-              <div key={v.key} className="grid grid-cols-2 gap-3 rounded-xl bg-sand/60 p-3 sm:grid-cols-[1fr_1fr_1fr_40px] sm:bg-transparent sm:p-0">
+              <div key={v.key} className="grid grid-cols-2 gap-3 rounded-xl bg-sand/60 p-3 sm:grid-cols-[1fr_1fr_1fr_1fr_40px] sm:bg-transparent sm:p-0">
                 <input
                   aria-label="ওজন"
                   required
@@ -182,6 +231,14 @@ export function ProductForm({ product, fallbackImage }: { product?: ProductRow; 
                   placeholder="350"
                   className={`${field} font-en`}
                 />
+                <input
+                  aria-label="স্টক"
+                  inputMode="numeric"
+                  value={v.stock}
+                  onChange={(e) => setVariant(v.key, { stock: e.target.value.replace(/\D/g, "").slice(0, 6) })}
+                  placeholder="হিসাব নেই"
+                  className={`${field} font-en ${v.stock === "0" ? "border-red-300 text-red-700" : ""}`}
+                />
                 <button
                   type="button"
                   disabled={variants.length === 1}
@@ -197,7 +254,7 @@ export function ProductForm({ product, fallbackImage }: { product?: ProductRow; 
           {variants.length < 10 && (
             <button
               type="button"
-              onClick={() => setVariants((list) => [...list, { key: nextKey.current++, label: "", price: "", salePrice: "" }])}
+              onClick={() => setVariants((list) => [...list, { key: nextKey.current++, label: "", price: "", salePrice: "", stock: "" }])}
               className="mt-3 inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-semibold text-gold-dark hover:bg-gold-50"
             >
               <Plus className="size-4" /> আরেকটি ওজন যোগ করুন
@@ -237,12 +294,57 @@ export function ProductForm({ product, fallbackImage }: { product?: ProductRow; 
           </label>
           <p className="mt-2 text-xs text-muted">বর্গাকার (১:১) ছবি সবচেয়ে ভালো দেখায়। বড় ছবি নিজে থেকেই ছোট হয়ে যাবে।</p>
           {photoError && <p className="mt-2 text-sm text-red-700">{photoError}</p>}
-          {product?.image_url && fallbackImage && !photo && (
+          {savedImage && fallbackImage && !photo && (
             <label className="mt-3 flex items-center gap-2 text-sm">
               <input type="checkbox" name="remove_image" checked={removeImage} onChange={(e) => setRemoveImage(e.target.checked)} className="accent-gold" />
               আপলোড করা ছবি সরিয়ে আগের ছবি দেখান
             </label>
           )}
+        </section>
+
+        <section className="rounded-2xl border border-line bg-white p-5">
+          <h2 className="font-bold">আরও ছবি</h2>
+          <p className="mt-1 text-xs text-muted">পণ্যের পাতায় মূল ছবির নিচে দেখাবে। সর্বোচ্চ {toBn(MAX_GALLERY)}টি।</p>
+          <div className="mt-3 grid grid-cols-3 gap-2">
+            {kept.map((url) => (
+              <div key={url} className="relative">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={url} alt="" className="aspect-square w-full rounded-lg border border-line object-cover" />
+                <button
+                  type="button"
+                  onClick={() => setKept((list) => list.filter((u) => u !== url))}
+                  aria-label="ছবিটি সরান"
+                  className="absolute -top-1.5 -right-1.5 grid size-6 place-items-center rounded-full bg-ink text-white shadow hover:bg-red-700"
+                >
+                  <X className="size-3.5" />
+                </button>
+              </div>
+            ))}
+            {added.map((a) => (
+              <div key={a.key} className="relative">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={a.url} alt="" className="aspect-square w-full rounded-lg border-2 border-gold object-cover" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    URL.revokeObjectURL(a.url);
+                    setAdded((list) => list.filter((x) => x.key !== a.key));
+                  }}
+                  aria-label="ছবিটি সরান"
+                  className="absolute -top-1.5 -right-1.5 grid size-6 place-items-center rounded-full bg-ink text-white shadow hover:bg-red-700"
+                >
+                  <X className="size-3.5" />
+                </button>
+              </div>
+            ))}
+            {galleryRoom > 0 && (
+              <label className="grid aspect-square cursor-pointer place-items-center rounded-lg border-2 border-dashed border-line bg-sand text-muted transition-colors hover:border-gold">
+                <ImagePlus className="size-6" strokeWidth={1.5} />
+                <input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={onGallery} className="sr-only" />
+              </label>
+            )}
+          </div>
+          {added.length > 0 && <p className="mt-2 text-xs text-gold-dark">সোনালি বর্ডারের ছবিগুলো সেভ করলে আপলোড হবে।</p>}
         </section>
 
         <section className="space-y-3 rounded-2xl border border-line bg-white p-5">
@@ -252,6 +354,7 @@ export function ProductForm({ product, fallbackImage }: { product?: ProductRow; 
             { name: "in_stock", label: "স্টকে আছে", hint: "বন্ধ করলে \"স্টক শেষ\" দেখাবে, অর্ডার নেওয়া যাবে না", on: product?.in_stock ?? true },
             { name: "best_seller", label: "বেস্ট সেলার", hint: "হোমপেজের বেস্ট সেলার অংশে দেখাবে", on: product?.best_seller ?? false },
             { name: "is_new", label: "নতুন", hint: "কার্ডে \"নতুন\" ব্যাজ দেখাবে", on: product?.is_new ?? false },
+            { name: "deal", label: "আজকের অফারে দেখাবে", hint: "হোমপেজের অফার অংশে এই পণ্যটি থাকবে", on: product?.deal ?? false },
           ].map((f) => (
             <label key={f.name} className="flex cursor-pointer items-start gap-3">
               <input type="checkbox" name={f.name} defaultChecked={f.on} className="mt-1 size-4 accent-gold" />

@@ -75,7 +75,7 @@ export function CartDrawer() {
                           <Minus size={14} />
                         </button>
                         <span className="w-6 text-center text-sm font-semibold">{toBn(l.qty)}</span>
-                        <button onClick={() => setQty(l.slug, l.label, l.qty + 1)} aria-label="বাড়ান" className="grid h-8 w-8 place-items-center">
+                        <button onClick={() => setQty(l.slug, l.label, l.qty + 1)} disabled={l.qty >= l.max} aria-label="বাড়ান" className="grid h-8 w-8 place-items-center disabled:opacity-30">
                           <Plus size={14} />
                         </button>
                       </div>

@@ -10,7 +10,7 @@ import { placeOrder, type CheckoutState } from "./actions";
 const input = "w-full rounded-xl border border-line bg-white px-4 py-3 outline-none transition focus:border-gold focus:ring-2 focus:ring-gold/20";
 
 export function CheckoutForm() {
-  const { items, lines, subtotal, ready } = useCart();
+  const { lines, subtotal, ready } = useCart();
   const [zoneId, setZoneId] = useState(deliveryZones[0].id);
   const [state, action, pending] = useActionState<CheckoutState, FormData>(placeOrder, {});
   const zone = deliveryZones.find((z) => z.id === zoneId)!;
@@ -27,7 +27,7 @@ export function CheckoutForm() {
 
   return (
     <form action={action} className="mt-6 grid gap-8 lg:grid-cols-[3fr_2fr]">
-      <input type="hidden" name="items" value={JSON.stringify(items)} />
+      <input type="hidden" name="items" value={JSON.stringify(lines.map(({ slug, label, qty }) => ({ slug, label, qty })))} />
       {/* Zone travels in a hidden input: a form reset after a failed submit would
           otherwise send the radio's default instead of the zone shown on screen. */}
       <input type="hidden" name="zone" value={zoneId} />

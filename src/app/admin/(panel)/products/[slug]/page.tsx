@@ -6,8 +6,10 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ArrowLeft, CircleCheck, ExternalLink } from "lucide-react";
 import { requireAdmin } from "@/lib/admin-auth";
-import { getProductRow } from "@/lib/admin-products";
+import { getProductRow, listAllCategories } from "@/lib/admin-products";
 import { productImage } from "@/lib/catalog";
+import { deleteProduct } from "../../../product-actions";
+import { DeleteButton } from "../../delete-button";
 import { ProductForm } from "../product-form";
 
 export const metadata: Metadata = { title: "পণ্য এডিট" };
@@ -17,7 +19,7 @@ const hasBundledImage = (slug: string) => existsSync(path.join(process.cwd(), "p
 async function Editor({ params, searchParams }: PageProps<"/admin/products/[slug]">) {
   await requireAdmin();
   const [{ slug }, sp] = await Promise.all([params, searchParams]);
-  const product = await getProductRow(slug);
+  const [product, categories] = await Promise.all([getProductRow(slug), listAllCategories()]);
   if (!product) notFound();
 
   return (
@@ -35,7 +37,19 @@ async function Editor({ params, searchParams }: PageProps<"/admin/products/[slug
           <CircleCheck className="size-5" /> নতুন পণ্য যোগ হয়েছে।
         </p>
       )}
-      <ProductForm product={product} fallbackImage={hasBundledImage(product.slug) ? productImage({ slug: product.slug }) : undefined} />
+      <ProductForm
+        product={product}
+        categories={categories}
+        fallbackImage={hasBundledImage(product.slug) ? productImage({ slug: product.slug }) : undefined}
+      />
+      <div className="mt-8 max-w-2xl">
+        <DeleteButton
+          action={deleteProduct}
+          fields={{ slug: product.slug }}
+          label="পণ্য মুছে ফেলুন"
+          warning="পণ্যটি ও এর আপলোড করা ছবি চিরতরে মুছে যাবে। আগের অর্ডারগুলোতে পণ্যের নাম ও দাম থেকে যাবে। শুধু কিছুদিন লুকিয়ে রাখতে চাইলে মুছবেন না, উপরে “সাইটে দেখাবে” বন্ধ করুন।"
+        />
+      </div>
     </>
   );
 }

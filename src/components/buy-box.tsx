@@ -3,7 +3,19 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Minus, Phone, Plus, ShoppingBag } from "lucide-react";
-import { discountPercent, effectivePrice, isInStock, taka, toBn, type Product } from "@/lib/catalog";
+import {
+  discountPercent,
+  effectivePrice,
+  firstAvailable,
+  isCounted,
+  isInStock,
+  LOW_STOCK,
+  maxQty,
+  taka,
+  toBn,
+  variantAvailable,
+  type Product,
+} from "@/lib/catalog";
 import { site } from "@/lib/site";
 import { useCart } from "./cart-provider";
 import { flyToCart } from "./fly-to-cart";
@@ -11,10 +23,11 @@ import { flyToCart } from "./fly-to-cart";
 export function BuyBox({ product }: { product: Product }) {
   const { add } = useCart();
   const router = useRouter();
-  const [label, setLabel] = useState(product.variants[0].label);
+  const [label, setLabel] = useState(firstAvailable(product).label);
   const [qty, setQty] = useState(1);
   const variant = product.variants.find((v) => v.label === label) ?? product.variants[0];
   const off = discountPercent(variant);
+  const max = maxQty(variant);
 
   const actions = !isInStock(product) ? (
     <p className="flex-1 rounded-lg bg-sand px-4 py-3 text-center font-semibold text-muted">
@@ -65,14 +78,18 @@ export function BuyBox({ product }: { product: Product }) {
             return (
               <button
                 key={v.label}
-                onClick={() => setLabel(v.label)}
+                disabled={!variantAvailable(v)}
+                onClick={() => {
+                  setLabel(v.label);
+                  setQty((q) => Math.max(1, Math.min(q, maxQty(v))));
+                }}
                 aria-pressed={active}
                 className={`rounded-lg border px-4 py-2 text-left transition ${
                   active ? "border-gold bg-gold-50 ring-1 ring-gold" : "border-line hover:border-gold-light"
-                }`}
+                } ${variantAvailable(v) ? "" : "cursor-not-allowed opacity-50 hover:border-line"}`}
               >
                 <span className="block font-en font-bold">{v.label}</span>
-                <span className="block text-sm text-muted">{taka(effectivePrice(v))}</span>
+                <span className="block text-sm text-muted">{variantAvailable(v) ? taka(effectivePrice(v)) : "স্টক শেষ"}</span>
               </button>
             );
           })}
@@ -86,10 +103,13 @@ export function BuyBox({ product }: { product: Product }) {
             <Minus size={16} />
           </button>
           <span className="w-10 text-center font-en font-bold">{toBn(qty)}</span>
-          <button className="grid h-11 w-11 place-items-center hover:bg-sand" onClick={() => setQty((q) => Math.min(50, q + 1))} aria-label="বাড়ান">
+          <button className="grid h-11 w-11 place-items-center hover:bg-sand disabled:opacity-30" onClick={() => setQty((q) => Math.min(max, q + 1))} disabled={qty >= max} aria-label="বাড়ান">
             <Plus size={16} />
           </button>
         </div>
+        {isInStock(product) && isCounted(variant) && variant.stock > 0 && variant.stock <= LOW_STOCK && (
+          <span className="text-sm font-semibold text-red-700">মাত্র {toBn(variant.stock)}টি বাকি</span>
+        )}
       </div>
 
       <div className="mt-6 hidden gap-3 sm:flex">{actions}</div>
