@@ -19,6 +19,7 @@ Hosting: [Netlify](https://app.netlify.com/projects/prokriti-zone) · Database: 
 - **Cart and checkout:** a slide-in cart and Cash on Delivery checkout with three delivery zones (inside Dhaka ৳60, sub Dhaka ৳70, outside Dhaka ৳100). The server re-prices every order.
 - **Orders:** orders are saved to Supabase and get a number like `PZ2611291234`. Customers track them with the order number plus their phone.
 - **Admin (`/admin`):** login is restricted to an email allowlist.
+  - Dashboard (`/admin/dashboard`): sales, orders, average order and change against the previous period for today / 7 / 30 / 90 days, a daily sales chart, best sellers, orders by delivery zone, and shortcuts to new orders, orders to ship and low stock.
   - Orders: list with status tabs, search and paging, plus an order detail page with status and note updates. Cancelling an order puts its stock back; reopening it takes the stock out again.
   - Products: add, edit and delete products, with prices, a main photo and up to 5 extra photos, plus visibility and stock switches. Each weight can have a stock count (blank = not counted): orders take it down atomically, a sold-out weight can't be ordered, and the list flags low stock (5 or fewer).
   - Categories: add, edit, hide, reorder and delete (only empty) categories with their photo.

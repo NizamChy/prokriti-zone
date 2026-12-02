@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { House, LayoutGrid, Package, ReceiptText } from "lucide-react";
+import { ChartColumn, House, LayoutGrid, Package, ReceiptText } from "lucide-react";
 
 const links = [
+  { href: "/admin/dashboard", label: "ড্যাশবোর্ড", Icon: ChartColumn, match: (p: string) => p.startsWith("/admin/dashboard") },
   { href: "/admin", label: "অর্ডার", Icon: ReceiptText, match: (p: string) => p === "/admin" || p.startsWith("/admin/orders") },
   { href: "/admin/products", label: "পণ্য", Icon: Package, match: (p: string) => p.startsWith("/admin/products") },
   { href: "/admin/categories", label: "ক্যাটাগরি", Icon: LayoutGrid, match: (p: string) => p.startsWith("/admin/categories") },
@@ -18,7 +19,7 @@ export function AdminNav() {
 /** Same links with no active state; shown while the pathname streams in. */
 export function NavLinks({ pathname = "" }: { pathname?: string }) {
   return (
-    <nav className="flex items-center gap-1" aria-label="অ্যাডমিন মেনু">
+    <nav className="flex min-w-0 items-center gap-0.5 overflow-x-auto lg:gap-1" aria-label="অ্যাডমিন মেনু">
       {links.map(({ href, label, Icon, match }) => {
         const active = match(pathname);
         return (
@@ -26,12 +27,14 @@ export function NavLinks({ pathname = "" }: { pathname?: string }) {
             key={href}
             href={href}
             aria-current={active ? "page" : undefined}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
+            title={label}
+            className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-semibold transition-colors ${
               active ? "bg-gold-50 text-gold-dark" : "text-muted hover:text-ink"
             }`}
           >
             <Icon className="size-4" />
-            {label}
+            <span className="hidden lg:inline">{label}</span>
+            <span className="sr-only lg:hidden">{label}</span>
           </Link>
         );
       })}
